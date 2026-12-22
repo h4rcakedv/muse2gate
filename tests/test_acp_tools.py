@@ -380,6 +380,29 @@ def test_parser_multiple_calls_invalid_json_and_flush():
     assert parser.feed("Next turn") == ParseChunk("Next turn", [])
 
 
+
+def test_parser_accepts_anthropic_style_closing_tag():
+    # Live 2026-12-22: the model closed a Bash call with </atem:parameter>, the parser
+    # dropped it, and the client task completed with no result.
+    parser = StreamingToolParser()
+    raw = '<muse_tool name="Bash">{"command": "pwd"}</atem:parameter>'
+    visible: list[str] = []
+    calls: list[ParsedToolCall] = []
+    for char in "Cek dulu. " + raw + " Selesai.":
+        chunk = parser.feed(char)
+        visible.append(chunk.visible_text)
+        calls.extend(chunk.tool_calls)
+    assert parser.flush() == ParseChunk("", [])
+    assert "".join(visible) == "Cek dulu.  Selesai."
+    assert calls == [
+        ParsedToolCall(
+            "Bash",
+            {"command": "pwd"},
+            '<muse_tool name="Bash">{"command": "pwd"}</muse_tool>',
+        )
+    ]
+
+
 def test_parser_recovers_from_interrupted_opening_without_leaking_it():
     parser = StreamingToolParser()
     assert parser.feed("Start <muse_tool name='interrupted") == ParseChunk("Start ", [])

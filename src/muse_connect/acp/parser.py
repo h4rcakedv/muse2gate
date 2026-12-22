@@ -9,6 +9,10 @@ from typing import Any
 
 _OPEN = "<muse_tool"
 _CLOSE = "</muse_tool>"
+# Models sometimes close the call with Anthropic-style XML tags instead of
+# </muse_tool> (seen live 2026-12-22: a WorkBuddy task ended empty because
+# the call closed with </atem:parameter>). Accept those closers too.
+_CLOSES = (_CLOSE, '</atem:parameter>', '</atem:invoke>', '</function_calls>')
 _OPEN_TAG = re.compile(r"""<muse_tool\s+name\s*=\s*(['"])([^\s<>"']+)\1\s*>""")
 _FENCE = re.compile(r"```(?:json)?\s*(.*?)\s*```", re.IGNORECASE | re.DOTALL)
 _FENCES = ("```", "~~~")
@@ -75,16 +79,19 @@ class StreamingToolParser:
         self._buffer += delta
         while self._buffer:
             if self._opening:
-                end = self._buffer.find(_CLOSE)
-                if end < 0:
-                    self._hold_suffix(_CLOSE, self._body)
+                found = [(self._buffer.find(tag), tag) for tag in _CLOSES]
+                found = [(index, tag) for index, tag in found if index >= 0]
+                if not found:
+                    self._hold_any(_CLOSES, self._body)
                     break
+                end, close_tag = min(found)
                 self._body.append(self._buffer[:end])
                 body = "".join(self._body)
+                # Normalize raw to the canonical closer for downstream checks.
                 calls.append(
                     ParsedToolCall(self._name, _tool_arguments(body), self._opening + body + _CLOSE)
                 )
-                self._buffer = self._buffer[end + len(_CLOSE) :]
+                self._buffer = self._buffer[end + len(close_tag) :]
                 self._opening = self._name = ""
                 self._body.clear()
                 continue

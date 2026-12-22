@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.12.1] - 2026-12-22 - muse2gate
+
+### Diperbaiki
+- Parser tool call sekarang menerima penutup varian Anthropic-style selain penutup kanonisnya, jadi tool call tidak lagi dibuang dan tugas klien tidak selesai kosong.
+
+### Fixed
+- The tool-call parser now accepts Anthropic-style closing tags besides the canonical one, so calls are no longer dropped and client tasks no longer complete empty.
+
+---
+
 ## [0.12.0] - 2026-12-19 - muse2gate
 
 ### Ditambahkan
