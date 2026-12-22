@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.12.2] - 2026-12-22 - muse2gate
+
+### Diperbaiki
+- Parser tool call sekarang juga menerima penutup atem:function_calls, dan prosa di jalur compat yang sekadar menyebut penutup alternatif tidak lagi ditulis ulang.
+
+### Fixed
+- The tool-call parser now also accepts the atem:function_calls closer, and compat prose that merely mentions an alternate closer is no longer rewritten.
+
+---
+
 ## [0.12.1] - 2026-12-22 - muse2gate
 
 ### Diperbaiki

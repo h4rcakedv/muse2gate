@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "muse2gate"
-version = "0.12.1"
+version = "0.12.2"
 description = "Self-hosted gateway connecting Muse accounts to chat platforms, OpenAI/Anthropic-compatible APIs, a bilingual web console, and ACP v1 IDEs."
 readme = "README.md"
 requires-python = ">=3.11"

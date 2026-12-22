@@ -403,6 +403,23 @@ def test_parser_accepts_anthropic_style_closing_tag():
     ]
 
 
+def test_parser_accepts_every_alternate_closing_tag():
+    # Audit 2026-12-22: atem:function_calls is the Anthropic wrapper closer and
+    # was missing from the accepted set, so such a call was dropped silently.
+    for name in ("atem:parameter", "atem:invoke", "atem:function_calls", "function_calls"):
+        parser = StreamingToolParser()
+        raw = '<muse_tool name="Bash">{"command": "pwd"}</' + name + ">"
+        visible: list[str] = []
+        calls: list[ParsedToolCall] = []
+        for char in "Cek. " + raw + " Selesai.":
+            chunk = parser.feed(char)
+            visible.append(chunk.visible_text)
+            calls.extend(chunk.tool_calls)
+        assert parser.flush() == ParseChunk("", [])
+        assert "".join(visible) == "Cek.  Selesai.", name
+        assert [call.arguments for call in calls] == [{"command": "pwd"}], name
+
+
 def test_parser_recovers_from_interrupted_opening_without_leaking_it():
     parser = StreamingToolParser()
     assert parser.feed("Start <muse_tool name='interrupted") == ParseChunk("Start ", [])

@@ -372,3 +372,31 @@ def test_tool_choice_none_named_and_disabled_behavior(runtime: Harness, path: st
     assert fallback.headers["x-muse-tools"] == "disabled" and fallback.is_success
     assert not _calls(_assistant(fallback, path, False), path)
     assert "JSON Schema:" not in runtime.sent[-1][0] and len(runtime.sent) == 3
+
+
+def test_parse_reply_keeps_alternate_closer_mentioned_in_prose():
+    # Audit 2026-12-22: splitting on alternate closers and re-feeding the
+    # canonical tag rewrote prose that merely mentioned the broken closer.
+    from muse_connect.compat.prompt import ToolPolicy, parse_reply
+    from muse_connect.compat.schema import CompatRequest, CompatTool, ToolChoice
+
+    request = CompatRequest(
+        protocol="openai",
+        model="muse",
+        messages=(),
+        system="",
+        tools=(CompatTool("Bash", "", {"type": "object"}, ""),),
+        tool_choice=ToolChoice(),
+        client_hint="",
+        stream=False,
+        include_usage=False,
+    )
+    policy = ToolPolicy(request=request, enabled=True)
+    closer = "</" + "atem:parameter>"
+    text = f"penutup rusak itu {closer} ya"
+    assert parse_reply(text, policy, 0).parts == (text,)
+    call = '<muse_tool name="Bash">{"command": "pwd"}</' + "atem:function_calls>"
+    result = parse_reply(f"Cek. {call} Selesai.", policy, 0)
+    assert [part for part in result.parts if isinstance(part, str)] == ["Cek. ", " Selesai."]
+    calls = [part for part in result.parts if not isinstance(part, str)]
+    assert [(c.name, json.loads(c.arguments)) for c in calls] == [("Bash", {"command": "pwd"})]

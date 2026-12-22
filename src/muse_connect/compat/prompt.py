@@ -46,7 +46,9 @@ def _NO_TOOLS():
 
 _TOOL_END = "</muse_tool>"
 # Alternate closers the model sometimes emits; see acp/parser.py.
-_TOOL_END_RE = re.compile(r"</(?:muse_tool|atem:parameter|atem:invoke|function_calls)>")
+_TOOL_END_RE = re.compile(
+    r"(</(?:muse_tool|atem:parameter|atem:invoke|atem:function_calls|function_calls)>)"
+)
 
 
 def TOOL_NUDGE():
@@ -511,9 +513,13 @@ def parse_reply(text: str, policy: ToolPolicy, input_tokens: int) -> CompatResul
     prefix = "toolu_" if policy.request.protocol == "anthropic" else "call_"
     # Feed up to each closing tag so the parser's separated calls and text
     # can be put back in wire order, including any rejected tags.
+    # Split keeping the closer so prose that merely mentions an alternate
+    # closer is fed back unchanged instead of rewritten to the canonical tag.
     sections = _TOOL_END_RE.split(text)
-    for i, section in enumerate(sections):
-        parsed = parser.feed(section + (_TOOL_END if i < len(sections) - 1 else ""))
+    for i in range(0, len(sections), 2):
+        section = sections[i]
+        closer = sections[i + 1] if i + 1 < len(sections) else ""
+        parsed = parser.feed(section + closer)
         append_text(parsed.visible_text)
         for call in parsed.tool_calls:
             if call.name not in allowed:

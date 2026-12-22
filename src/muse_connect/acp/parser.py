@@ -12,7 +12,13 @@ _CLOSE = "</muse_tool>"
 # Models sometimes close the call with Anthropic-style XML tags instead of
 # </muse_tool> (seen live 2026-12-22: a WorkBuddy task ended empty because
 # the call closed with </atem:parameter>). Accept those closers too.
-_CLOSES = (_CLOSE, '</atem:parameter>', '</atem:invoke>', '</function_calls>')
+_CLOSES = (
+    _CLOSE,
+    '</atem:parameter>',
+    '</atem:invoke>',
+    '</atem:function_calls>',
+    '</function_calls>',
+)
 _OPEN_TAG = re.compile(r"""<muse_tool\s+name\s*=\s*(['"])([^\s<>"']+)\1\s*>""")
 _FENCE = re.compile(r"```(?:json)?\s*(.*?)\s*```", re.IGNORECASE | re.DOTALL)
 _FENCES = ("```", "~~~")
