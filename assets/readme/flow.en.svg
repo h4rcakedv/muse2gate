@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="420" viewBox="0 0 900 420" role="img" aria-label="muse2gate flow">
 <rect width="900" height="420" rx="16" fill="#FAF6EF"/>
-<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6E1F2A"/></marker></defs>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7A1226"/></marker></defs>
 <g font-family="Plus Jakarta Sans, Segoe UI, Arial, sans-serif">
 <rect x="40" y="162" width="200" height="96" rx="14" fill="#FFFFFF" stroke="#E4D8D2"/>
 <circle cx="140" cy="196" r="14" fill="#B98A2F"/>
 <text x="140" y="232" text-anchor="middle" font-size="19" font-weight="800" fill="#2B1D20">Muse account</text>
 <text x="140" y="250" text-anchor="middle" font-size="12" fill="#6B5A5E">your own login</text>
-<path d="M248 210 H312" stroke="#6E1F2A" stroke-width="3" marker-end="url(#a)"/>
-<rect x="320" y="140" width="200" height="140" rx="16" fill="#6E1F2A"/>
+<path d="M248 210 H312" stroke="#7A1226" stroke-width="3" marker-end="url(#a)"/>
+<rect x="320" y="140" width="200" height="140" rx="16" fill="#7A1226"/>
 <text x="420" y="202" text-anchor="middle" font-size="28" font-weight="800" fill="#FAF6EF">muse<tspan fill="#B7C47A">2</tspan>gate</text>
 <text x="420" y="230" text-anchor="middle" font-size="13" fill="#E8A0A8">self-hosted gateway</text>
 <text x="420" y="252" text-anchor="middle" font-size="12" fill="#FAF6EF">v0.12.0</text>

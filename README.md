@@ -1,4 +1,4 @@
-<p align="center"><img src="web/public/muse2gate-logo.png" alt="Logo muse2gate" width="120" /></p>
+<p align="center"><img src="web/public/muse2gate-logo-tight.png" alt="Logo muse2gate" width="140" /></p>
 
 <h1 align="center">muse2gate</h1>
 
@@ -9,10 +9,10 @@
 </p>
 
 <p align="center">
-<img alt="Versi 0.13.0" src="https://img.shields.io/badge/Versi-0.13.0-6E1F2A.svg?style=flat-square" />
+<img alt="Versi 0.13.0" src="https://img.shields.io/badge/Versi-0.13.0-7E172D.svg?style=flat-square" />
 <img alt="Lisensi MIT" src="https://img.shields.io/badge/License-MIT-687A3A.svg?style=flat-square" />
-<img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-6E1F2A.svg?style=flat-square" />
-<img alt="Docker Compose" src="https://img.shields.io/badge/Docker-Compose-B98A2F.svg?style=flat-square" />
+<img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-7A1226.svg?style=flat-square" />
+<img alt="Docker Compose" src="https://img.shields.io/badge/Docker-Compose-8F1D33.svg?style=flat-square" />
 </p>
 
 > [!WARNING]
@@ -34,7 +34,7 @@ Seluruh respons tetap dihasilkan oleh akun Muse Anda sendiri; muse2gate hanya be
 
 ## Tampilan Konsol
 
-Konsol web menggunakan palet dasar **Arsip** (marun dan kertas) dengan dukungan mode terang, gelap, serta mengikuti sistem. Anda juga dapat menyesuaikan **5 tema hero otomatis berdasarkan jam** (`Pagi`, `Siang`, `Sore`, `Senja`, `Malam`) dan **warna aksen HEX bebas**.
+Konsol web menggunakan palet dasar **Arsip Marun** (marun logo `#7E172D` dan kertas `#FAF6EF`) dengan dukungan mode terang, gelap, serta mengikuti sistem. Anda juga dapat menyesuaikan **5 tema hero otomatis berdasarkan jam** (`Pagi`, `Siang`, `Sore`, `Senja`, `Malam`) dan **warna aksen HEX bebas**.
 
 <p align="center">
 <img src="assets/readme/konsol-desktop.png" alt="Konsol muse2gate di desktop" width="640" />

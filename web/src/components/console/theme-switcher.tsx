@@ -24,7 +24,7 @@ export function ThemeSwitcher({
   const dark = resolvedTheme === "dark";
   const toggleLabel = dark ? m2t("switchToLight") : m2t("switchToDark");
   const ToggleIcon = dark ? Sun : Moon;
-  const [hexDraft, setHexDraft] = useState(accentHex || "#6E1F2A");
+  const [hexDraft, setHexDraft] = useState(accentHex || "#7E172D");
   const [hexInvalid, setHexInvalid] = useState(false);
 
   useEffect(() => {
@@ -109,7 +109,7 @@ export function ThemeSwitcher({
                   <button
                     type="button"
                     className="theme-reset-btn"
-                    onClick={() => { setAccentColor(""); setHexInvalid(false); setHexDraft("#6E1F2A"); }}
+                    onClick={() => { setAccentColor(""); setHexInvalid(false); setHexDraft("#7E172D"); }}
                     title="Kembali ke warna bawaan"
                   >
                     <RotateCcw size={12} aria-hidden="true" />
@@ -136,7 +136,7 @@ export function ThemeSwitcher({
                   type="color"
                   className="accent-color-picker"
                   aria-label="Pilih warna aksen"
-                  value={/^#[0-9a-f]{6}$/i.test(hexDraft) ? hexDraft : "#6E1F2A"}
+                  value={/^#[0-9a-f]{6}$/i.test(hexDraft) ? hexDraft : "#7E172D"}
                   onChange={(e) => applyHex(e.target.value)}
                 />
                 <input
@@ -146,7 +146,7 @@ export function ThemeSwitcher({
                   maxLength={7}
                   spellCheck={false}
                   aria-invalid={hexInvalid}
-                  placeholder="#6E1F2A"
+                  placeholder="#7E172D"
                   onChange={(e) => applyHex(e.target.value)}
                 />
               </div>

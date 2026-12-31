@@ -1,4 +1,4 @@
-<p align="center"><img src="web/public/muse2gate-logo.png" alt="muse2gate logo" width="120" /></p>
+<p align="center"><img src="web/public/muse2gate-logo-tight.png" alt="muse2gate logo" width="140" /></p>
 
 <h1 align="center">muse2gate</h1>
 
@@ -9,10 +9,10 @@
 </p>
 
 <p align="center">
-<img alt="Version 0.12.0" src="https://img.shields.io/badge/Version-0.12.0-6E1F2A.svg?style=flat-square" />
+<img alt="Version 0.13.0" src="https://img.shields.io/badge/Version-0.13.0-7E172D.svg?style=flat-square" />
 <img alt="MIT License" src="https://img.shields.io/badge/License-MIT-687A3A.svg?style=flat-square" />
-<img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-6E1F2A.svg?style=flat-square" />
-<img alt="Docker Compose" src="https://img.shields.io/badge/Docker-Compose-B98A2F.svg?style=flat-square" />
+<img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-7A1226.svg?style=flat-square" />
+<img alt="Docker Compose" src="https://img.shields.io/badge/Docker-Compose-8F1D33.svg?style=flat-square" />
 </p>
 
 > [!WARNING]
@@ -163,7 +163,7 @@ The API error-message language follows `X-Muse2Gate-Language`, then `Accept-Lang
 - The language icon button `ID | EN` is available before and after logging in. Browser preferences are saved in `localStorage` with the key `muse2gate_language`.
 - Changing the language will reload the page to ensure consistency in navigation labels, settings, toast messages, validation, date formatting, and number formatting. Unsaved chat drafts and setting changes may be lost when the language is changed.
 - The system language for bots, channels, CLI, and requests without headers can be set with `MUSE2GATE_LANGUAGE` or the runtime `general.language` setting.
-- The visual identity uses the Arsip color palette: maroon `#6E1F2A`, paper `#FAF6EF`, olive `#687A3A`, brass `#B98A2F`, and dark mode `#1D1214`. Typography is Plus Jakarta Sans for the UI and JetBrains Mono for technical text.
+- The visual identity uses the Arsip Maroon palette: logo maroon `#7E172D` (`#7A1226`–`#8F1D33`), paper `#FAF6EF`, olive `#687A3A`, brass `#B98A2F`, and dark mode `#1B0F12`. Typography is Plus Jakarta Sans for the UI and JetBrains Mono for technical text.
 
 ## Security
 

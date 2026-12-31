@@ -41,8 +41,8 @@ export const HERO_THEMES: ReadonlyArray<{
     label: "Senja",
     greeting: "Selamat senja",
     hours: "18:00 – 19:59",
-    accent: "#8A3442",
-    gradient: "linear-gradient(125deg, #4C1D3D 0%, #8A3442 52%, #D47A5C 100%)",
+    accent: "#8F1D33",
+    gradient: "linear-gradient(125deg, #4D0C19 0%, #7E172D 52%, #B83B52 100%)",
   },
   {
     id: "malam",
@@ -55,7 +55,7 @@ export const HERO_THEMES: ReadonlyArray<{
 ];
 
 export const ACCENT_PRESETS = [
-  { id: "arsip", label: "Arsip", hex: "#6E1F2A" },
+  { id: "arsip", label: "Arsip", hex: "#7E172D" },
   { id: "emerald", label: "Zamrud", hex: "#1E7F6E" },
   { id: "ocean", label: "Samudra", hex: "#1D5E96" },
   { id: "amber", label: "Senja", hex: "#B45309" },

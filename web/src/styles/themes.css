@@ -7,23 +7,23 @@
   --background: #FAF6EF;
   --card: #FFFFFF;
   --popover-surface: #FFFFFF;
-  --rail: #6E1F2A;
+  --rail: #7A1226;
   --rail-foreground: #FAF0E9;
-  --rail-muted: #E3C4C9;
-  --rail-hover: #7E2A37;
-  --rail-selected: #8A3442;
+  --rail-muted: #E6C4CB;
+  --rail-hover: #8B192F;
+  --rail-selected: #9A2239;
   --foreground: #2B1D20;
   --muted-foreground: #6B5A5E;
   --muted: #F1E8DC;
   --border: #E4D8D2;
   --border-strong: #CDB6AC;
-  --primary: #6E1F2A;
+  --primary: #7E172D;
   --primary-foreground: #FFFFFF;
   --accent-olive: #687A3A;
   --accent-brass: #B98A2F;
-  --selected: #F3E2E0;
-  --selected-border: #D8A7AD;
-  --ring: #687A3A;
+  --selected: #F7E8EA;
+  --selected-border: #D9A4AE;
+  --ring: #8F1D33;
   --success: #176B3A;
   --success-tint: #E3F2E5;
   --success-border: #9CC7A8;
@@ -55,18 +55,18 @@
   --neutral-10: #7D6156;
   --neutral-11: #6B5A5E;
   --neutral-12: #2B1D20;
-  --accent-1: #FDF3F0;
-  --accent-2: #F9E8E4;
-  --accent-3: #F3E2E0;
-  --accent-4: #EBCFCB;
-  --accent-5: #E0B7B2;
-  --accent-6: #D8A7AD;
-  --accent-7: #C4838C;
-  --accent-8: #A85A66;
-  --accent-9: #8A3442;
-  --accent-10: #7E2A37;
-  --accent-11: #6E1F2A;
-  --accent-12: #4E1420;
+  --accent-1: #FDF4F5;
+  --accent-2: #FAE9EB;
+  --accent-3: #F7E8EA;
+  --accent-4: #EFD2D6;
+  --accent-5: #E4B7BE;
+  --accent-6: #D9A4AE;
+  --accent-7: #C57C8A;
+  --accent-8: #A94A5E;
+  --accent-9: #8F1D33;
+  --accent-10: #7E172D;
+  --accent-11: #7A1226;
+  --accent-12: #4D0C19;
   --black-a2: rgb(43 29 32 / 0.06);
   --black-a3: rgb(43 29 32 / 0.1);
   --black-a7: rgb(43 29 32 / 0.38);
@@ -81,37 +81,37 @@
   --white-a12: rgb(255 255 255 / 0.95);
 
   /* Group member identities, kept inside the Arsip family. */
-  --teal-9: #687A3A; --indigo-9: #55518C; --iris-9: #8A4A74; --amber-9: #B98A2F; --crimson-9: #8A3442; --jade-9: #2E7D4F;
+  --teal-9: #687A3A; --indigo-9: #55518C; --iris-9: #8A4A74; --amber-9: #B98A2F; --crimson-9: #8F1D33; --jade-9: #2E7D4F;
   --member-teal-bg: #E7EDD8; --member-teal-fg: #43531F; --member-teal-border: #B9C48F;
   --member-indigo-bg: #E4E2EE; --member-indigo-fg: #3D3A63; --member-indigo-border: #A9A5C9;
   --member-iris-bg: #F0E2EC; --member-iris-fg: #5E2A4E; --member-iris-border: #C69BB8;
   --member-amber-bg: #F7ECD2; --member-amber-fg: #6E4E0E; --member-amber-border: #DDBE7E;
-  --member-crimson-bg: #F6E0DE; --member-crimson-fg: #6E1F2A; --member-crimson-border: #D8A7AD;
+  --member-crimson-bg: #F7E8EA; --member-crimson-fg: #7A1226; --member-crimson-border: #D9A4AE;
   --member-jade-bg: #E3F2E5; --member-jade-fg: #176B3A; --member-jade-border: #9CC7A8;
 }
 
 .dark {
   color-scheme: dark;
-  --background: #1D1214;
-  --card: #2A1A1E;
-  --popover-surface: #332025;
-  --rail: #160B0D;
+  --background: #1B0F12;
+  --card: #28171B;
+  --popover-surface: #311C21;
+  --rail: #14090C;
   --rail-foreground: #F7ECEC;
-  --rail-muted: #C9A7AD;
-  --rail-hover: #2A1A1E;
-  --rail-selected: #3A2027;
+  --rail-muted: #CFA8B0;
+  --rail-hover: #28171B;
+  --rail-selected: #3D1A23;
   --foreground: #F7ECEC;
-  --muted-foreground: #C9B3B7;
-  --muted: #332025;
-  --border: #4A3036;
-  --border-strong: #66424B;
-  --primary: #E8A0A8;
-  --primary-foreground: #2A1016;
+  --muted-foreground: #CBB2B7;
+  --muted: #311C21;
+  --border: #4B2E35;
+  --border-strong: #6A3E48;
+  --primary: #EA8FA0;
+  --primary-foreground: #260C12;
   --accent-olive: #B7C47A;
   --accent-brass: #D9B45C;
-  --selected: #3A2027;
-  --selected-border: #7A4550;
-  --ring: #B7C47A;
+  --selected: #3D1A23;
+  --selected-border: #8A3A4A;
+  --ring: #EA8FA0;
   --success: #7ED69A;
   --success-tint: #123524;
   --success-border: #2E6B45;
@@ -183,8 +183,8 @@
   --hero-accent: #B45309;
 }
 :root[data-hero="senja"] {
-  --hero-gradient: linear-gradient(125deg, #4C1D3D 0%, #8A3442 52%, #D47A5C 100%);
-  --hero-accent: #8A3442;
+  --hero-gradient: linear-gradient(125deg, #4D0C19 0%, #7E172D 52%, #B83B52 100%);
+  --hero-accent: #8F1D33;
 }
 :root[data-hero="malam"] {
   --hero-gradient: linear-gradient(125deg, #16142A 0%, #2E2A5E 58%, #5A529B 100%);
