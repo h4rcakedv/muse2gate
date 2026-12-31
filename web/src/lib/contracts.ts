@@ -998,3 +998,66 @@ export interface ActivityPage {
   errors: number;
   warnings: number;
 }
+
+export interface StatsDay {
+  date: string;
+  auto_approved: number;
+  manual_held: number;
+  purchase_held: number;
+  failed: number;
+  pushes: number;
+  handled_events: number;
+  total_events: number;
+}
+
+export interface StatsSummary {
+  range_days: number;
+  granularity: "hour" | "day";
+  timezone: string;
+  generated_at: string;
+  earliest_event_at: string | null;
+  latest_event_at: string | null;
+  active_days: number;
+  avg_auto_approve_ms: number | null;
+  trusted_sites_configured: string[];
+  days: StatsDay[];
+  heatmap_days: Array<{ date: string; count: number }>;
+  previous_period: {
+    auto_approved: number;
+    manual_held: number;
+    purchase_held: number;
+    pushes: number;
+    total_events: number;
+  } | null;
+  totals: {
+    auto_approved: number;
+    manual_held: number;
+    purchase_held: number;
+    failed: number;
+    pushes: number;
+    total_events: number;
+    handled_events: number;
+    handled_events_all_time: number;
+    all_time_events: number;
+    conversations_bound: number;
+    group_chats: number;
+    group_messages: number;
+    errors: number;
+    warnings: number;
+  };
+  top_sources: Array<{ name: string; count: number; origin: string }>;
+  approval_reasons: Array<{ key: string; label: string; count: number }>;
+  recent_activities: Array<{
+    id: number;
+    level: string;
+    kind: string;
+    title: string;
+    detail: string;
+    channel: string | null;
+    created_at: string;
+    code: string | null;
+    auto_approve_reason: string | null;
+    held_reason: string | null;
+    duration_ms: number | null;
+  }>;
+}

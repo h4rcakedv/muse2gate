@@ -163,7 +163,7 @@ function DataRow({ name, children }: { name: string; children: ReactNode }) {
 }
 
 const voiceMode = { auto: m2t("followTheVoicePrompt"), on: m2t("alwaysSendVoiceMessages"), off: m2t("sendTextOnly") };
-type SettingsPage = "push" | "proxy" | "settings" | "cookie";
+type SettingsPage = "push" | "proxy" | "settings" | "cookie" | "stats";
 type GoToSettings = (page: SettingsPage) => void;
 
 function SettingsLink({ page, go, children }: { page: SettingsPage; go: GoToSettings; children: ReactNode }) {
@@ -352,7 +352,7 @@ export function OverviewPage({ status, api, notify, go, accounts }: {
       {data && <>
         <HeroBanner data={data} account={account} onAccounts={() => go("cookie")} />
         <Gateway gateway={data.gateway} channels={channels} account={account} manage={() => go("cookie")} />
-        <Stats7DayPanel api={api} />
+        <Stats7DayPanel api={api} onOpenStats={() => go("stats")} />
         <MonitorGridPanel accounts={accounts} activeId={api.accountId} onOpenAccounts={() => go("cookie")} />
         <ImOverview channels={channels} api={api} notify={notify} go={go} />
         <Capabilities status={data} go={go} />

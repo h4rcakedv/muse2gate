@@ -136,6 +136,7 @@ export const idMessages: Record<string, string> = {
   "groupChat": "Chat grup",
   "info": "Info",
   "approvals": "Persetujuan",
+  "stats": "Statistik",
   "activity": "Aktivitas",
   "connections": "Koneksi",
   "proactivePush": "Push proaktif",

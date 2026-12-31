@@ -1747,8 +1747,15 @@ def create_app(
         }
 
     @api.get("/stats/summary")
-    async def stats_summary(context: AppContext = Depends(selected)) -> dict[str, Any]:
-        return await build_7day_stats(context.store)
+    async def stats_summary(
+        days: int = Query(default=7, ge=1, le=30),
+        context: AppContext = Depends(selected),
+    ) -> dict[str, Any]:
+        return await build_7day_stats(
+            context.store,
+            range_days=days,
+            trusted_sites=context.settings.muse_auto_approve_trusted_sites,
+        )
 
     @api.get("/contents")
     async def get_contents(context: AppContext = Depends(selected)) -> dict[str, Any]:

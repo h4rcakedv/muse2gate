@@ -505,25 +505,8 @@ export function createApi(token: string, accountId = PRIMARY_ACCOUNT) {
           trusted_chats: string;
         };
       }>("/api/approvals/recent-test", signal),
-    statsSummary: (signal?: AbortSignal) =>
-      get<{
-        days: Array<{
-          date: string;
-          auto_approved: number;
-          manual_held: number;
-          purchase_held: number;
-          failed: number;
-          pushes: number;
-        }>;
-        totals: {
-          auto_approved: number;
-          manual_held: number;
-          purchase_held: number;
-          failed: number;
-          pushes: number;
-          total_events: number;
-        };
-      }>("/api/stats/summary", signal),
+    statsSummary: (days = 7, signal?: AbortSignal) =>
+      get<import("./contracts").StatsSummary>(`/api/stats/summary?days=${encodeURIComponent(String(days))}`, signal),
     getContents: (signal?: AbortSignal) =>
       get<{ items: Array<{ id: string; folder: string; title: string; text: string }> }>("/api/contents", signal),
     saveContents: (items: Array<{ id: string; folder: string; title: string; text: string }>) =>

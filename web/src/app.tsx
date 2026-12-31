@@ -56,6 +56,7 @@ const InfoPage = lazy(() => import("@/pages/info").then(({ InfoPage }) => ({ def
 const ProxyPage = lazy(() => import("@/pages/proxy").then(({ ProxyPage }) => ({ default: ProxyPage })));
 const PushPage = lazy(() => import("@/pages/push").then(({ PushPage }) => ({ default: PushPage })));
 const SettingsPage = lazy(() => import("@/pages/settings").then(({ SettingsPage }) => ({ default: SettingsPage })));
+const StatsPage = lazy(() => import("@/pages/stats").then(({ StatsPage }) => ({ default: StatsPage })));
 
 function Console({
   healthInfo, token, onLogout, onExpired, appearance, accountId, selectAccount, drafts,
@@ -227,6 +228,7 @@ function Console({
             void refreshApprovals();
           }} />}
         {page === "activity" && <ActivityPage live={live} api={api} notify={notify} />}
+        {page === "stats" && <StatsPage api={api} status={status} go={go} />}
         {(chatVisited || page === "chat") && (
           <div className="chat-route" hidden={page !== "chat"}>
             <ChatPage api={api} live={live} active={page === "chat"} notify={notify} drafts={drafts}

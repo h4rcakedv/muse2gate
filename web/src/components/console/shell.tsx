@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import {
-  Activity, BellRing, ChevronRight, Compass, Home, Info, LogOut, Menu, MessageSquare,
+  Activity, BarChart3, BellRing, ChevronRight, Compass, Home, Info, LogOut, Menu, MessageSquare,
   MessagesSquare, Network, Plug, ShieldCheck, SlidersHorizontal, SquareTerminal, UsersRound,
 } from "lucide-react";
 import { motion } from "motion/react";
@@ -18,6 +18,7 @@ import { ThemeSwitcher } from "./theme-switcher";
 const navGroups = [
   { id: "operations", title: m2t("navOperations"), items: [
     { id: "overview", path: "/", title: m2t("home"), icon: Home },
+    { id: "stats", path: "/stats", title: m2t("stats"), icon: BarChart3 },
     { id: "chat", path: "/chat", title: m2t("chat"), icon: MessageSquare },
     { id: "group-chat", path: "/groups", title: m2t("groupChat"), icon: MessagesSquare },
     { id: "approvals", path: "/approvals", title: m2t("approvals"), icon: ShieldCheck },

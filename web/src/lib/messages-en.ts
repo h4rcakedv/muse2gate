@@ -136,6 +136,7 @@ export const enMessages: Record<string, string> = {
   "groupChat": "Group chat",
   "info": "Info",
   "approvals": "Approvals",
+  "stats": "Statistics",
   "activity": "Activity",
   "connections": "Connections",
   "proactivePush": "Proactive push",

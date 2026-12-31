@@ -1,6 +1,6 @@
-import { useState, type FormEvent } from "react";
+import { useCallback, useState, type FormEvent } from "react";
 import {
-  BarChart3, Copy, Download, FolderOpen, Lock, Plus, RefreshCw,
+  ArrowRight, BarChart3, Copy, Download, FolderOpen, Lock, Plus, RefreshCw,
   Search, ShieldCheck, Trash2, Upload, Users, Zap,
 } from "lucide-react";
 import { Button } from "@/components/motion/button/base";
@@ -10,8 +10,9 @@ import { useResource } from "@/hooks/use-resource";
 import { errorText, type ConsoleApi } from "@/lib/api";
 import { formatNumber } from "@/lib/language";
 
-export function Stats7DayPanel({ api }: { api: ConsoleApi }) {
-  const stats = useResource(api.statsSummary);
+export function Stats7DayPanel({ api, onOpenStats }: { api: ConsoleApi; onOpenStats?: () => void }) {
+  const loadStats = useCallback((signal: AbortSignal) => api.statsSummary(7, signal), [api]);
+  const stats = useResource(loadStats);
   const data = stats.data;
   const maxTotal = Math.max(
     1,
@@ -27,19 +28,26 @@ export function Stats7DayPanel({ api }: { api: ConsoleApi }) {
           <BarChart3 size={18} aria-hidden="true" />
           <h2 id="stats-7d-title">Statistik 7 Hari</h2>
         </div>
-        <Button variant="ghost" size="sm" onClick={() => void stats.refresh()} disabled={stats.loading}>
-          <RefreshCw size={14} className={stats.loading ? "motion-safe:animate-spin" : ""} />
-          Muat ulang
-        </Button>
+        <div className="inline-actions">
+          {onOpenStats && (
+            <Button variant="ghost" size="sm" onClick={onOpenStats}>
+              Lihat rincian <ArrowRight size={14} aria-hidden="true" />
+            </Button>
+          )}
+          <Button variant="ghost" size="sm" onClick={() => void stats.refresh()} disabled={stats.loading}>
+            <RefreshCw size={14} className={stats.loading ? "motion-safe:animate-spin" : ""} aria-hidden="true" />
+            Muat ulang
+          </Button>
+        </div>
       </div>
       {data && (
         <>
           <div className="stats-totals">
-            <div><span>Auto-approve</span><strong className="stat-ok">{data.totals.auto_approved}</strong></div>
-            <div><span>Manual</span><strong>{data.totals.manual_held}</strong></div>
-            <div><span>Pembelian</span><strong className="stat-warn">{data.totals.purchase_held}</strong></div>
-            <div><span>Gagal</span><strong className="stat-bad">{data.totals.failed}</strong></div>
-            <div><span>Push</span><strong>{data.totals.pushes}</strong></div>
+            <div><span>Auto-approve</span><strong className="stat-ok">{formatNumber(data.totals.auto_approved)}</strong></div>
+            <div><span>Manual</span><strong>{formatNumber(data.totals.manual_held)}</strong></div>
+            <div><span>Pembelian</span><strong className="stat-warn">{formatNumber(data.totals.purchase_held)}</strong></div>
+            <div><span>Gagal</span><strong className="stat-bad">{formatNumber(data.totals.failed)}</strong></div>
+            <div><span>Push</span><strong>{formatNumber(data.totals.pushes)}</strong></div>
           </div>
           <div className="stats-bars" role="img" aria-label="Grafik aktivitas approval 7 hari terakhir">
             {data.days.map((day) => {
