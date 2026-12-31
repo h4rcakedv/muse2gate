@@ -2,85 +2,91 @@
 
 <h1 align="center">muse2gate</h1>
 
-<p align="center">Gateway self-hosted buat nyambungin Muse ke WhatsApp, Telegram, web, dan API kompatibel OpenAI &amp; Anthropic.</p>
+<p align="center">Gateway self-hosted untuk menghubungkan Muse ke WhatsApp, Telegram, konsol web, dan API yang kompatibel dengan OpenAI serta Anthropic.</p>
 
 <p align="center">
 <a href="README.md">Bahasa Indonesia</a> | <a href="README.en.md">English</a>
 </p>
 
 <p align="center">
-<img alt="Versi 0.12.0" src="https://img.shields.io/badge/Versi-0.12.0-6E1F2A.svg?style=flat-square" />
+<img alt="Versi 0.13.0" src="https://img.shields.io/badge/Versi-0.13.0-6E1F2A.svg?style=flat-square" />
 <img alt="Lisensi MIT" src="https://img.shields.io/badge/License-MIT-687A3A.svg?style=flat-square" />
 <img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-6E1F2A.svg?style=flat-square" />
 <img alt="Docker Compose" src="https://img.shields.io/badge/Docker-Compose-B98A2F.svg?style=flat-square" />
 </p>
 
 > [!WARNING]
-> muse2gate ini bukan produk resmi Meta atau Muse, dan nggak ada afiliasinya sama Meta. Jalurnya nggak resmi, jadi sewaktu-waktu bisa berhenti jalan kalau protokolnya berubah. Pakai akun kamu sendiri aja ya, buat pemakaian pribadi, dan risikonya kamu tanggung sendiri.
+> muse2gate bukan produk resmi Meta atau Muse dan tidak berafiliasi dengan Meta. Layanan ini menggunakan jalur tidak resmi yang dapat berhenti bekerja sewaktu-waktu apabila protokol upstream berubah. Gunakan akun pribadi Anda sendiri dengan penuh tanggung jawab.
 
-## Jadi ini sebenarnya apa?
+## Gambaran Umum
 
-muse2gate jalan sebagai satu layanan lokal yang ngubungin akun Muse yang sudah login ke beberapa tempat lain:
+muse2gate berjalan sebagai satu layanan lokal yang menjembatani akun Muse yang sudah terautentikasi ke berbagai kanal dan aplikasi lain:
 
 <p align="center"><img src="assets/readme/alur.svg" alt="Alur muse2gate: akun Muse ke muse2gate, lalu ke WhatsApp, Telegram, web, API, dan ACP" width="860" /></p>
 
-Intinya muse2gate itu jembatan biar Muse bisa diakses dari luar aplikasi Muse. Yang jawab tetap Muse dari akun kamu sendiri, muse2gate cuma meneruskan pesannya:
+Seluruh respons tetap dihasilkan oleh akun Muse Anda sendiri; muse2gate hanya bertugas meneruskan pesan, mengelola sesi, menangani persetujuan, dan menyediakan antarmuka yang konsisten:
 
-- **WhatsApp** lewat nomor bisnis resmi WhatsApp Cloud API, pesannya masuk lewat webhook. Kalau mau masuk grup atau pakai nomor sendiri, pakai bot WhatsApp kamu sendiri, bot itu yang memanggil API muse2gate. muse2gate sendiri tidak login ke nomor WA pribadi kamu.
-- **Telegram** lewat bot Telegram kamu sendiri. Orang chat botnya, yang jawab Muse.
-- **Discord, Slack, LINE, Feishu/Lark, DingTalk, WeCom, Matrix, dan QQ** sama polanya, lewat bot resmi masing-masing platform.
-- **Web** ada konsol dan chat web sendiri.
-- **API** buat aplikasi lain yang mau memanggil Muse seperti memanggil API OpenAI atau Anthropic, contohnya bot buatan sendiri atau aplikasi yang sudah mendukung API OpenAI.
+- **WhatsApp** melalui WhatsApp Cloud API resmi (webhook). Untuk kebutuhan grup atau nomor pribadi, Anda dapat menjalankan bot WhatsApp terpisah yang memanggil API muse2gate; muse2gate sendiri tidak login langsung ke nomor WhatsApp pribadi.
+- **Telegram** melalui bot Telegram pribadi yang meneruskan percakapan ke Muse.
+- **Discord, Slack, LINE, Feishu/Lark, DingTalk, WeCom, Matrix, dan QQ** mengikuti pola yang sama melalui bot resmi masing-masing platform.
+- **Konsol Web** dengan fitur chat web, pengelolaan multi-akun, pemantauan kuota, statistik 7 hari, stok konten, dan pengaturan sistem.
+- **API Kompatibel OpenAI & Anthropic** agar aplikasi, bot, atau alat pihak ketiga dapat memanggil Muse menggunakan standar `/v1`.
 
-## Tampilannya kayak apa?
+## Tampilan Konsol
 
-Konsolnya palet Arsip, marun dan kertas, ada mode gelapnya juga. Ini tampilan mode mock ya, bukan akun asli. Di desktop, bagian Pengaturan persetujuan otomatis dengan aturan tepercaya per situs, aksi, dan chat. Di HP, beranda konsolnya.
+Konsol web menggunakan palet dasar **Arsip** (marun dan kertas) dengan dukungan mode terang, gelap, serta mengikuti sistem. Anda juga dapat menyesuaikan **5 tema hero otomatis berdasarkan jam** (`Pagi`, `Siang`, `Sore`, `Senja`, `Malam`) dan **warna aksen HEX bebas**.
 
 <p align="center">
 <img src="assets/readme/konsol-desktop.png" alt="Konsol muse2gate di desktop" width="640" />
 <img src="assets/readme/konsol-hp.png" alt="Konsol muse2gate di HP" width="220" />
 </p>
 
-Konsol web-nya buat login akun Muse, ngatur alokasi akun, lihat aktivitas dan persetujuan, ngelola kanal, akses API, ngatur proksi, sampai update layanan. Bahasa bawaan konsol dan sistemnya Bahasa Indonesia. Kalau mau Inggris, tinggal pencet tombol `ID | EN` di bilah atas atau di layar masuk.
+*Tangkapan layar di atas diambil dalam mode mock.*
 
-Yang perlu diingat, ini bukan API resmi Muse, bukan layanan publik buat banyak orang, dan bukan pengganti keamanan akun. Token admin, cookie sesi, database, dan backup sesi itu anggap aja kayak kredensial login. Jaga baik-baik.
+Melalui konsol web, Anda dapat melakukan login akun Muse, mengatur alokasi akun per kanal/kunci API, memantau radar status dan kuota, mengelola persetujuan otomatis maupun manual, memeriksa statistik 7 hari, mengelola stok template prompt, hingga membuat backup terenkripsi. Bahasa bawaan konsol adalah Bahasa Indonesia dan dapat diganti ke Bahasa Inggris lewat tombol `ID | EN`.
 
-## Fiturnya apa aja?
+## Fitur Utama
 
-- Bisa banyak akun Muse, alokasinya bisa diatur per kanal atau per kunci API.
-- Konsol web Bahasa Indonesia dan Inggris, tema terang, gelap, atau ngikutin sistem.
-- Chat web dan grup multi-Muse pakai mention `@`, relay berurutan, mode paralel, banyak putaran, plus ringkasan moderator.
-- 11 platform chat: QQ OneBot v11, QQ Bot resmi, Telegram, Feishu/Lark, DingTalk, Discord, WeCom, Slack, Matrix, WhatsApp, dan LINE.
-- API kompatibel OpenAI Chat Completions dan Responses, API kompatibel Anthropic Messages, sesi logis, upload file teks, dan alat yang dijalankan klien.
-- Jembatan ACP v1 buat IDE yang mendukung, termasuk koneksi lokal dan Docker jarak jauh.
-- Media, transkripsi suara, dan text-to-speech dari beberapa penyedia.
-- Persetujuan, aktivitas, push proaktif, pencarian info, dan ekspor log yang sudah disamarkan.
-- Persetujuan otomatis ala muse-auto-approve, langsung dari server tanpa tab muse.ai terbuka: mode YOLO menyetujui semua kartu, atau aturan tepercaya per situs, aksi, dan chat di Pengaturan > Muse (kosong = mati). Kartu checkout dan pembelian tidak pernah disetujui otomatis.
-- Proksi keluar per layanan, plus mode `PROXY_ONLY` buat ngeblokir permintaan keluar yang nggak lewat proksi valid.
-- Update online dari konsol kalau overlay updater kamu aktifkan, lengkap sama backup sebelum ganti versi.
+### Multi-Akun & Pemantauan
+- Pengelolaan banyak akun Muse dengan isolasi sesi dan alokasi per kanal maupun per kunci API.
+- **Radar status 5 keadaan** di halaman Akun: *Bekerja*, *Selesai*, *Menunggu*, *Tidur*, dan *Belum terbaca*.
+- **Pengurutan akun berdasarkan sisa kuota** serta indikator **token tambahan** langsung di kartu akun.
+- **Mode Pantau multi-akun** di halaman Overview untuk melihat status, kuota, dan status auto-approve seluruh akun dalam satu tampilan grid.
+- **Statistik 7 hari** berupa grafik batang dan ringkasan angka (persetujuan otomatis, tertahan manual, tertahan pembelian, gagal, dan push).
 
-Tiap kanal tetap tergantung kredensial, izin platform, dan kondisi layanan upstream-nya masing-masing ya.
+### Persetujuan Otomatis (Auto-Approve)
+Kartu persetujuan dari Muse diproses langsung dari server tanpa memerlukan tab `muse.ai` terbuka:
+- **Mode YOLO**: menyetujui semua kartu persetujuan secara otomatis, kecuali kartu checkout/pembelian.
+- **Aturan tepercaya (`trusted_sites`, `trusted_actions`, `trusted_chats`)**: hanya menyetujui kartu yang cocok dengan situs, aksi, metode konektor, atau ID sesi tertentu. Nilai kosong berarti nonaktif.
+- **Allowlist metode konektor**: `MUSE_AUTO_APPROVE_TRUSTED_ACTIONS` mendukung sintaks `connector:method` (contoh: `facebook_cli:comment.add,cloudflare_cli:*`) untuk kontrol izin yang lebih terperinci.
+- **Kompatibel format bersarang**: deteksi konektor membaca baik format datar maupun format bersarang asli `pending_approvals` (`payload.connector_payload.host`, `display.display_name`, `display.permission_question.connector`, `scope.resume_kind`).
+- **Kecepatan polling hingga `0.2` detik**: `MUSE_WATCH_INTERVAL_SEC` dapat diatur antara `0.2` hingga `60` detik (bawaan `2.5` detik).
+- **Tester Aturan Auto-Approve**: tersedia langsung di halaman Persetujuan untuk menguji kartu approval terbaru terhadap aturan aktif.
+- **Proteksi pembelian**: kartu checkout dan pembelian tidak pernah disetujui otomatis, termasuk saat mode YOLO aktif.
 
-### Persetujuan otomatis
+### Kanal, API, Media, & Personalisasi
+- **11 platform chat**: WhatsApp, Telegram, Discord, Slack, LINE, Feishu/Lark, DingTalk, WeCom, Matrix, QQ OneBot v11, dan QQ Bot resmi.
+- **Grup multi-Muse** dengan mention `@`, relay berurutan, mode paralel, multi-putaran, dan ringkasan moderator.
+- **API kompatibel OpenAI** (Chat Completions & Responses) dan **Anthropic** (Messages), sesi logis, unggah berkas teks, dan client-side tools.
+- **Jembatan ACP v1** untuk IDE yang mendukung, baik koneksi lokal maupun Docker jarak jauh.
+- **Multimodal**: media, transkripsi suara (STT), dan text-to-speech (TTS) dari beberapa penyedia.
+- **Stok Konten & Template Prompt**: simpan, cari, salin, hapus, ekspor, dan impor template prompt berfolder (JSON) langsung di konsol.
+- **Backup & Restore Terenkripsi**: ekspor/impor aturan auto-approve, interval polling, dan stok konten dalam satu berkas JSON terenkripsi **AES-256-GCM + Scrypt**.
+- **Tema Hero & Aksen Bebas**: 5 tema waktu lokal (`Pagi`, `Siang`, `Sore`, `Senja`, `Malam`) dengan opsi otomatis/manual serta pemilih warna HEX.
+- **Proksi keluar per layanan** dan mode `PROXY_ONLY` untuk memblokir lalu lintas keluar tanpa proksi yang valid.
+- **Pembaruan online** dari konsol jika overlay updater diaktifkan.
 
-Kartu persetujuan dari Muse biasanya harus diklik manual, dan itu bisa menghambat tugas yang berjalan lama atau terjadwal. Di muse2gate, kartu tersebut bisa disetujui langsung dari server berdasarkan aturan tepercaya yang kamu tentukan sendiri, tanpa perlu membuka tab muse.ai.
+## Prasyarat
 
-Aturannya diisi di konsol pada Pengaturan > Muse, atau lewat variabel `MUSE_AUTO_APPROVE_TRUSTED_SITES`, `MUSE_AUTO_APPROVE_TRUSTED_ACTIONS`, dan `MUSE_AUTO_APPROVE_TRUSTED_CHATS`. Aturan bisa dibatasi per situs, per aksi, atau per chat. Secara bawaan aturannya kosong, jadi fitur ini mati sampai kamu mengisinya. Kartu yang cocok dengan aturan akan disetujui otomatis dan tercatat di aktivitas, sedangkan kartu yang tidak cocok tetap menunggu persetujuan manual seperti biasa.
+Pilih salah satu metode instalasi:
+- **Docker** dan **Docker Compose v2**, atau
+- **Python 3.11+**, **Node.js 22+**, **`uv`**, serta Chrome atau Edge untuk login browser lokal.
 
-Satu pengecualian yang selalu berlaku: kartu checkout dan pembelian tidak pernah disetujui otomatis, termasuk saat mode YOLO aktif. Mode YOLO sendiri menyetujui semua kartu lain, jadi gunakan hanya kalau kamu memang paham risikonya.
+Anda juga memerlukan akun Muse pribadi. Jika konsol atau webhook akan diakses dari internet, siapkan domain dan HTTPS/WSS.
 
-## Butuh apa aja?
+## Mulai Cepat dengan Docker
 
-Pilih salah satu cara jalaninnya:
-
-- Docker dan Docker Compose v2, atau
-- Python 3.11+, Node.js 22+, `uv`, dan Chrome atau Edge buat login browser lokal.
-
-Kamu juga butuh akun Muse kamu sendiri. Kalau konsol atau webhook mau dibuka ke internet, siapin domain dan HTTPS.
-
-## Mulai cepat pakai Docker
-
-Clone repo-nya:
+Clone repositori dan salin berkas konfigurasi:
 
 ```bash
 git clone https://github.com/h4rcakedv/muse2gate.git
@@ -88,64 +94,69 @@ cd muse2gate
 cp .env.example .env
 ```
 
-Ganti `ADMIN_TOKEN` di `.env` pakai token acak yang kuat. Bahasa bawaannya sudah Indonesia kok:
+Atur `ADMIN_TOKEN` di `.env` dengan token acak yang kuat. Bahasa bawaan sistem sudah diatur ke Bahasa Indonesia:
 
 ```dotenv
 MUSE2GATE_LANGUAGE=id
 ```
 
-Build dan jalanin dari source lokal:
+Bangun dan jalankan layanan dari source lokal:
 
 ```bash
 docker compose up -d --build
 ```
 
-Terus buka `http://127.0.0.1:8080/cookie`, masuk pakai token admin, lalu sambungin akun Muse kamu. Buat transkode suara/video pakai FFmpeg, atur `INSTALL_FFMPEG=true` sebelum build, atau pakai tag image `-ffmpeg` kalau image muse2gate sudah diterbitkan.
+Buka `http://127.0.0.1:8080/cookie`, masuk menggunakan token admin, lalu hubungkan akun Muse Anda. Untuk dukungan transkode audio/video menggunakan FFmpeg, atur `INSTALL_FFMPEG=true` sebelum proses build.
 
-Di Linux ada juga skrip instalasi lokal setelah repo di-clone:
+Pada Linux, tersedia pula skrip instalasi lokal setelah repositori di-clone:
 
 ```bash
 bash install.sh --dir /opt/muse2gate --port 8080 --yes
 ```
 
-Jangan jalanin skrip instalasi dari URL yang belum kamu periksa ya. Clone dulu baru jalanin skrip lokal itu lebih aman dan gampang diaudit.
+Selalu periksa skrip instalasi dari repositori lokal sebelum dijalankan.
 
-## Jalanin dari source
+## Menjalankan dari Source
 
 ```bash
 (cd web && npm ci && npm run build)
 uv run --locked muse2gate run --host 127.0.0.1
 ```
 
-Perintah lama `muse-connect` masih ada sebagai alias, biar yang lama tetap jalan. Buat ngoprek tanpa akun Muse asli, pakai mode mock:
+Perintah lama `muse-connect` tetap tersedia sebagai alias demi kompatibilitas. Untuk pengembangan tanpa akun Muse asli, jalankan mode mock:
 
 ```bash
 (cd web && npm ci && npm run build)
 uv run --locked muse2gate run --mock --host 127.0.0.1 --port 8080
 ```
 
-Di Windows, `start-browser.cmd` bakal build konsolnya lalu jalanin layanan lokal.
+Pada Windows, jalankan `start-browser.cmd` untuk membangun konsol dan memulai layanan lokal.
 
-## Konfigurasi
+## Konfigurasi Utama
 
-Semua contoh variabelnya ada di [`.env.example`](.env.example). Yang paling penting:
+Daftar lengkap variabel tersedia di [`.env.example`](.env.example). Variabel terpenting:
 
-| Variabel | Buat apa |
+| Variabel | Fungsi |
 | --- | --- |
-| `ADMIN_TOKEN` | Token masuk konsol dan API manajemen. Wajib kuat kalau layanannya bisa diakses dari jaringan lain. |
-| `MUSE2GATE_LANGUAGE` | Bahasa default sistem, `id` atau `en`. |
-| `API_KEYS` | Kunci klien buat API `/v1`, pisahin pakai koma, spasi, atau baris baru. |
-| `MUSE_CONNECT_HOST` / `MUSE_CONNECT_PORT` | Alamat dan port backend. Namanya masih yang lama biar kompatibel. |
-| `MUSE_CONNECT_DATA_DIR` | Folder data, database, dan sesi. Default-nya `./data`. |
+| `ADMIN_TOKEN` | Token autentikasi konsol web dan API manajemen. Wajib menggunakan nilai acak yang kuat. |
+| `MUSE2GATE_LANGUAGE` | Bahasa bawaan sistem (`id` atau `en`). |
+| `API_KEYS` | Kunci klien untuk endpoint `/v1`, dipisahkan dengan koma, spasi, atau baris baru. |
+| `MUSE_CONNECT_HOST` / `MUSE_CONNECT_PORT` | Alamat dan port backend. |
+| `MUSE_CONNECT_DATA_DIR` | Direktori data, database SQLite, dan sesi. Bawaan: `./data`. |
+| `MUSE_WATCH_INTERVAL_SEC` | Interval polling dalam detik (`0.2`–`60`, bawaan `2.5`). Turunkan ke `0.5` atau `0.2` untuk auto-approve lebih cepat. |
+| `MUSE_YOLO_MODE` | Mengaktifkan persetujuan otomatis untuk seluruh kartu non-pembelian. |
+| `MUSE_AUTO_APPROVE_TRUSTED_SITES` | Daftar domain tepercaya yang dipisahkan koma (contoh: `github.com,facebook.com`). |
+| `MUSE_AUTO_APPROVE_TRUSTED_ACTIONS` | Daftar kata kunci aksi atau metode konektor (contoh: `facebook_cli:comment.add,cloudflare_cli:*`). |
+| `MUSE_AUTO_APPROVE_TRUSTED_CHATS` | Daftar ID sesi/chat yang dipercaya. |
 | `MUSE_BROWSER_LOGIN` | Mode login browser: `auto`, `cdp`, `embedded`, `chrome`, `edge`, `docker`, atau `off`. |
-| `PROXY_ENABLED` / `PROXY_ONLY` | Nyalain proksi keluar dan blokir permintaan keluar tanpa proksi valid. |
-| `UPDATE_CHECK_REPO` | Repo rilis buat cek update, default-nya `h4rcakedv/muse2gate`. |
+| `PROXY_ENABLED` / `PROXY_ONLY` | Mengaktifkan proksi keluar dan memblokir koneksi langsung tanpa proksi valid. |
+| `UPDATE_CHECK_REPO` | Repositori sumber pemeriksaan pembaruan. Bawaan: `h4rcakedv/muse2gate`. |
 
-Jangan commit `.env`, cookie, token, database sesi, atau backup sesi. File-file itu setara kredensial login.
+Jangan pernah melakukan commit terhadap berkas `.env`, cookie, token, database sesi, atau arsip backup.
 
-## Pakai API-nya
+## Referensi API
 
-Base URL kompatibel OpenAI ada di `http://127.0.0.1:8080/v1`. Base URL kompatibel Anthropic di `http://127.0.0.1:8080` dengan endpoint Messages di bawah `/v1`. Model yang tersedia antara lain `muse-side`, `muse-main`, dan `muse-ephemeral`.
+Base URL kompatibel OpenAI berada di `http://127.0.0.1:8080/v1`, sedangkan endpoint Messages kompatibel Anthropic berada di `http://127.0.0.1:8080/v1/messages`. Model yang tersedia meliputi `muse-side`, `muse-main`, dan `muse-ephemeral`.
 
 ```bash
 curl http://127.0.0.1:8080/v1/chat/completions \
@@ -155,67 +166,72 @@ curl http://127.0.0.1:8080/v1/chat/completions \
   -d '{"model":"muse-side","messages":[{"role":"user","content":"Halo"}]}'
 ```
 
-Bahasa pesan error API ngikutin `X-Muse2Gate-Language`, terus `Accept-Language`, terus bahasa sistem. Kode error, tipe error, parameter, dan ID model nggak berubah gara-gara bahasa. Panduan lengkapnya ada di [`docs/API.md`](docs/API.md) dan [`docs/API.en.md`](docs/API.en.md).
+### Endpoint Manajemen Tambahan (v0.13.0)
 
-## Bahasa dan tampilan
+Seluruh endpoint di bawah ini memerlukan autentikasi `ADMIN_TOKEN`:
 
-- Bahasa default sistem dan konsol itu Indonesia.
-- Tombol bahasa `ID | EN` ada sebelum dan sesudah login. Pilihan browser disimpan di `localStorage` pakai kunci `muse2gate_language`.
-- Ganti bahasa bakal muat ulang halaman, biar label navigasi, pengaturan, toast, validasi, format tanggal, dan format angka tetap konsisten. Draft chat dan perubahan pengaturan yang belum disimpan bisa hilang pas ganti bahasa, jadi simpan dulu ya.
-- Bahasa sistem buat bot, kanal, CLI, dan permintaan tanpa header bisa diatur pakai `MUSE2GATE_LANGUAGE` atau pengaturan runtime `general.language`.
-- Tampilannya pakai palet Arsip: marun `#6E1F2A`, kertas `#FAF6EF`, olive `#687A3A`, kuningan `#B98A2F`, dan mode gelap `#1D1214`. Font UI-nya Plus Jakarta Sans, teks teknisnya JetBrains Mono.
+| Metode & Path | Fungsi |
+| --- | --- |
+| `GET /api/approvals/recent-test` | Menguji kartu approval terbaru terhadap aturan auto-approve aktif. |
+| `GET /api/stats/summary` | Mengembalikan ringkasan dan grafik harian aktivitas approval 7 hari terakhir. |
+| `GET /api/contents` | Membaca daftar stok konten dan template prompt. |
+| `PUT /api/contents` | Menyimpan daftar stok konten dan template prompt. |
+| `POST /api/backup/export-encrypted` | Mengekspor aturan auto-approve, interval polling, dan stok konten terenkripsi (AES-256-GCM + Scrypt). |
+| `POST /api/backup/import-encrypted` | Memulihkan berkas backup terenkripsi menggunakan password yang sesuai. |
 
-## Keamanan, jangan disepelein
+Bahasa pesan kesalahan API mengikuti urutan `X-Muse2Gate-Language`, lalu `Accept-Language`, lalu bahasa bawaan sistem. Dokumentasi API lengkap tersedia di [`docs/API.md`](docs/API.md) dan [`docs/API.en.md`](docs/API.en.md).
 
-- Jalanin sebagai layanan pribadi aja. Jangan buka konsol ke internet tanpa `ADMIN_TOKEN` yang kuat dan HTTPS/WSS.
-- Cookie sesi Muse itu setara kredensial login. Jangan bagi-bagi cookie, database `data/`, profil browser, atau backup sesi.
-- Batasi akses jaringan ke konsol, webhook, ACP jarak jauh, dan socket Docker updater.
-- Periksa izin bot dan kanal. Token platform chat juga rahasia.
-- Pakai proksi keluar yang tepercaya kalau memang perlu. Nyalain `PROXY_ONLY=true` cuma setelah rute proksinya kamu tes.
-- Token yang pernah ketempel di chat, log, issue, atau tempat publik, langsung putar aja.
+## Keamanan
 
-## Backup, restore, dan update
+- Jalankan sebagai layanan pribadi. Jangan membuka akses konsol ke internet tanpa `ADMIN_TOKEN` yang kuat dan HTTPS/WSS.
+- Cookie sesi Muse setara dengan kredensial login. Jangan membagikan cookie, isi direktori `data/`, profil browser, atau berkas backup.
+- Batasi akses jaringan menuju konsol, webhook, ACP jarak jauh, dan socket Docker updater.
+- Perlakukan seluruh token bot dan kunci API sebagai rahasia. Segera lakukan rotasi token apabila pernah terekspos.
+- Aktifkan `PROXY_ONLY=true` hanya setelah rute proksi diverifikasi berjalan normal.
 
-Backup folder data secara utuh pas layanan lagi berhenti, terutama database SQLite dan folder sesi Muse CLI di dalamnya. Simpan backup-nya terenkripsi di tempat private. Buat restore, berhentiin layanan, balikin folder data ke lokasi yang sama, periksa izin file-nya, jalanin lagi, terus cek akunnya di konsol.
+## Backup, Pemulihan, dan Pembaruan
 
-Update dari source:
+Terdapat dua opsi pencadangan:
+1. **Backup terenkripsi melalui konsol web** (Overview → *Backup & Restore Terenkripsi*) untuk menyimpan aturan auto-approve, interval polling, dan stok konten dalam satu berkas JSON berpassword.
+2. **Backup penuh direktori data** saat layanan dihentikan, terutama database SQLite dan folder sesi Muse CLI di dalam `data/`.
+
+Untuk memperbarui dari source:
 
 ```bash
 git pull
 docker compose up -d --build
 ```
 
-Overlay `docker-compose.updater.yml` ngaktifin update satu klik dari konsol lewat Watchtower. Overlay itu ngasih kontainer updater akses ke socket Docker, jadi aktifin cuma kalau kamu paham risikonya dan `UPDATE_WEBHOOK_SECRET` sudah diisi token acak yang kuat. Simpan backup data dan image/tag sebelumnya, biar rollback tinggal balikin tag terus jalanin ulang Compose.
+Overlay `docker-compose.updater.yml` memungkinkan pembaruan satu klik dari konsol melalui Watchtower. Karena overlay ini memberikan akses ke socket Docker, aktifkan hanya jika Anda memahami risikonya dan telah mengisi `UPDATE_WEBHOOK_SECRET` dengan token acak yang kuat.
 
-## Kalau ada masalah
+## Pemecahan Masalah
 
-- **Login browser gagal:** cek mode `MUSE_BROWSER_LOGIN`, Chrome/Edge atau kontainer `muse-browser` ada nggak, dan akses jarak jauhnya butuh HTTPS atau nggak.
-- **Akun terputus:** login ulang akunnya dari konsol. Jangan hapus folder data sebelum backup dibuat.
-- **API 401/403:** cek `API_KEYS`, header `Authorization` atau `x-api-key`, dan alokasi akun buat kunci itu.
-- **Proksi gagal:** tes URL proksinya, cek `NO_PROXY`, dan matiin sementara `PROXY_ONLY` cuma di lingkungan lokal buat bedain masalah rute sama masalah upstream.
-- **Port sudah dipakai:** ganti `MUSE_CONNECT_HOST_PORT` buat Docker atau `--port` buat CLI.
-- **Lihat log:** pakai `docker compose logs -f muse-connect`. Samarkan token, cookie, dan kunci sebelum log-nya kamu bagi ke siapa pun.
+- **Login browser gagal**: periksa nilai `MUSE_BROWSER_LOGIN`, ketersediaan Chrome/Edge atau kontainer `muse-browser`, serta kebutuhan HTTPS untuk akses jarak jauh.
+- **Akun terputus**: lakukan login ulang dari halaman Akun. Pastikan direktori `data/` telah dicadangkan sebelum melakukan perubahan.
+- **Auto-approve tidak memproses kartu konektor**: gunakan panel **Tester Aturan Auto-Approve** di halaman Persetujuan untuk memeriksa `hosts`, `connector_method`, dan alasan penahanan (`purchase` atau `untrusted`).
+- **API mengembalikan 401/403**: periksa `API_KEYS`, header `Authorization` atau `x-api-key`, serta alokasi akun untuk kunci tersebut.
+- **Proksi gagal**: validasi URL proksi dan `NO_PROXY`, lalu uji secara lokal dengan menonaktifkan `PROXY_ONLY` sementara.
+- **Port sudah digunakan**: ubah `MUSE_CONNECT_HOST_PORT` pada Docker atau gunakan opsi `--port` pada CLI.
+- **Pemeriksaan log**: jalankan `docker compose logs -f muse-connect`. Samarkan seluruh token, cookie, dan kunci sebelum membagikan log.
 
-## Buat yang mau ngoprek
+## Pengembangan
 
-Struktur utamanya:
+Struktur repositori utama:
 
 ```text
-src/muse_connect/   backend Python, kanal, API, ACP, i18n
-web/                konsol React, Vite, TypeScript
-tests/              tes backend
-docs/               panduan API dan catatan desain
+src/muse_connect/   backend Python, kanal, API, ACP, dan lokalisasi
+web/                konsol React, Vite, dan TypeScript
+tests/              pengujian backend
+docs/               dokumentasi API dan catatan desain
 ```
 
-Package internal Python-nya masih bernama `muse_connect` dan path data lama dipertahankan, biar sesi dan database yang sudah ada tetap kebaca. Nama tampilan, CLI utama, dan repo-nya pakai muse2gate.
+Nama paket internal Python tetap `muse_connect` dan lokasi direktori data dipertahankan demi kompatibilitas dengan sesi serta database lama. Nama tampilan, CLI utama, dan repositori menggunakan `muse2gate`.
 
 ```bash
 uv run --locked pytest
 uv run --locked ruff check src tests
 (cd web && npm test && npm run typecheck && npm run build)
 ```
-
-Kalau mau bantu terjemahan, jaga paritas kunci dan placeholder Bahasa Indonesia dan Inggrisnya ya. Jangan terjemahin ID model, nama perintah protokol, nama izin platform, atau identifier teknis. Alias perintah lama boleh dipertahankan cuma buat kompatibilitas masukan.
 
 ---
 
