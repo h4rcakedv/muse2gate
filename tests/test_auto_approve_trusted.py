@@ -187,3 +187,269 @@ def test_trusted_rules_default_off(tmp_path: Path):
     assert settings.muse_auto_approve_trusted_sites == ""
     assert settings.muse_auto_approve_trusted_actions == ""
     assert settings.muse_auto_approve_trusted_chats == ""
+
+
+def _facebook_connector_card(
+    *,
+    approval_id: str,
+    title: str,
+    method: str,
+    action_value: str,
+    extra_raw: dict | None = None,
+) -> ApprovalRequest:
+    raw = {
+        "scheme": "connector",
+        "resume_kind": "connector_authorization",
+        "host": "facebook_cli",
+        "display_name": "Facebook",
+        "method": method,
+        "path": f"/{method}",
+        "binary_path": "/opt/hatch/bin/facebook-cli",
+        "payment_revision": 0,
+        "matched_policy": f"connector:facebook_cli:{method}",
+        "policy_subject": f"connector.facebook_cli.{method}",
+        "request_preview_document": {
+            "blocks": [
+                {
+                    "type": "fields",
+                    "rows": [
+                        {"label": "Action", "value": action_value},
+                    ],
+                }
+            ]
+        },
+        "runtime_request_trace": {
+            "origin_renders_payment_verification": True,
+            "message_sender": {"kind": "human"},
+        },
+    }
+    if extra_raw:
+        raw.update(extra_raw)
+    return ApprovalRequest(
+        approval_id=approval_id,
+        title=title,
+        description=f"Action: {action_value}",
+        category="action",
+        raw=raw,
+    )
+
+
+def test_facebook_connector_cards_auto_approve_despite_telemetry_flag():
+    sites = "github.com,cloudflare.com,facebook.com,instagram.com"
+    comment_card = _facebook_connector_card(
+        approval_id="connector-attempt-fb-comment",
+        title="Allow Muse to add this Facebook comment or reply?",
+        method="comment.add",
+        action_value="Create Facebook comment",
+    )
+    post_card = _facebook_connector_card(
+        approval_id="connector-attempt-fb-post",
+        title="Allow Muse to post to your Facebook profile?",
+        method="post.create",
+        action_value="Create personal Facebook post",
+        extra_raw={
+            "payload_preview": "Post text: cek bot.wabysoft.cloud",
+        },
+    )
+    assert not is_purchase(comment_card)
+    assert not is_purchase(post_card)
+    assert trusted_reason(comment_card, sites=sites) == "site"
+    assert trusted_reason(post_card, sites=sites) == "site"
+    # Unrelated host mentioned in post text must not match if trusted.
+    assert trusted_reason(post_card, sites="bot.wabysoft.cloud") is None
+
+
+def test_facebook_subdomains_and_other_trusted_sites_without_loosening():
+    sites = "github.com,cloudflare.com,facebook.com,instagram.com"
+    for host in (
+        "facebook.com",
+        "www.facebook.com",
+        "m.facebook.com",
+        "MBASIC.FACEBOOK.COM",
+        "github.com",
+        "api.github.com",
+        "dash.cloudflare.com",
+        "www.instagram.com",
+    ):
+        card = _approval(
+            title=f"Allow access to {host}?",
+            description=f"Open https://{host}/test",
+        )
+        assert not is_purchase(card)
+        assert trusted_reason(card, sites=sites) == "site", host
+
+    for host in ("threads.com", "www.threads.net", "evilfacebook.com", "facebook.com.evil.com"):
+        card = _approval(
+            title=f"Allow access to {host}?",
+            description=f"Open https://{host}/test",
+        )
+        assert trusted_reason(card, sites=sites) is None, host
+
+    threads_connector = ApprovalRequest(
+        approval_id="connector-attempt-threads",
+        title="Allow Muse to post to Threads?",
+        description="Action: Create Threads post",
+        category="action",
+        raw={
+            "scheme": "connector",
+            "host": "threads_cli",
+            "display_name": "Threads",
+            "payment_revision": 0,
+            "runtime_request_trace": {"origin_renders_payment_verification": True},
+        },
+    )
+    assert not is_purchase(threads_connector)
+    assert trusted_reason(threads_connector, sites=sites) is None
+
+
+def test_facebook_checkout_card_is_still_held():
+    sites = "github.com,cloudflare.com,facebook.com,instagram.com"
+    fb_checkout = _facebook_connector_card(
+        approval_id="connector-attempt-fb-pay",
+        title="Complete purchase on Facebook Ads?",
+        method="ads.pay",
+        action_value="Complete order",
+        extra_raw={
+            "payment_revision": 1,
+            "request_preview_document": {
+                "blocks": [
+                    {
+                        "type": "fields",
+                        "rows": [
+                            {"label": "Action", "value": "Complete order"},
+                            {"label": "Total", "value": "Rp50.000"},
+                        ],
+                    }
+                ]
+            },
+        },
+    )
+    assert is_purchase(fb_checkout)
+    assert trusted_reason(fb_checkout, sites=sites) == "site"
+
+
+async def test_router_auto_approves_facebook_connector_and_holds_threads_and_checkout(
+    tmp_path: Path,
+):
+    sites = "github.com,cloudflare.com,facebook.com,instagram.com"
+    _, store, muse, dingtalk, router = await _router(
+        tmp_path, MUSE_AUTO_APPROVE_TRUSTED_SITES=sites
+    )
+    try:
+        fb_card = _facebook_connector_card(
+            approval_id="connector-attempt-fb-live",
+            title="Allow Muse to post to your Facebook profile?",
+            method="post.create",
+            action_value="Create personal Facebook post",
+        )
+        muse._approvals[fb_card.approval_id] = fb_card
+        await router.handle_approval_event(fb_card)
+        assert fb_card.approval_id not in {a.approval_id for a in await muse.list_pending_approvals()}
+        assert dingtalk.approvals == []
+
+        threads_card = ApprovalRequest(
+            approval_id="connector-attempt-threads-live",
+            title="Allow Muse to post to Threads?",
+            description="Action: Create Threads post",
+            category="action",
+            raw={
+                "scheme": "connector",
+                "host": "threads_cli",
+                "display_name": "Threads",
+                "runtime_request_trace": {"origin_renders_payment_verification": True},
+            },
+        )
+        muse._approvals[threads_card.approval_id] = threads_card
+        await router.handle_approval_event(threads_card)
+        assert threads_card.approval_id in {a.approval_id for a in await muse.list_pending_approvals()}
+
+        checkout_card = _approval(
+            approval_id="ap-checkout-live",
+            title="Complete purchase on facebook.com",
+            description="Checkout total Rp50.000",
+        )
+        muse._approvals[checkout_card.approval_id] = checkout_card
+        await router.handle_approval_event(checkout_card)
+        assert checkout_card.approval_id in {a.approval_id for a in await muse.list_pending_approvals()}
+
+        activities = await store.list_activities(10)
+        by_id = {e.metadata.get("approval_id"): e.metadata for e in activities}
+        assert by_id[fb_card.approval_id].get("auto_approve_reason") == "trusted_site"
+        assert by_id[threads_card.approval_id].get("held_reason") == "untrusted"
+        assert by_id[checkout_card.approval_id].get("held_reason") == "purchase"
+    finally:
+        await muse.close()
+        await store.close()
+
+
+def test_normalized_pending_approvals_envelope_matches_trusted_site():
+    """Real egress.approvals pending_approvals/recent_approvals nests host and
+    display_name under payload.connector_payload and display rather than top level."""
+    sites = "github.com,cloudflare.com,facebook.com,instagram.com"
+    fb_envelope = ApprovalRequest(
+        approval_id="connector-attempt-env-fb",
+        title="Allow Muse to add this Facebook comment or reply?",
+        description="Waguri ingin menambahkan komentar",
+        category="action",
+        raw={
+            "display": {
+                "display_name": "Facebook",
+                "permission_question": {
+                    "action": "Comment on others' posts",
+                    "connector": "Facebook",
+                    "kind": "connector_action",
+                },
+                "detail_rows": [
+                    {"label": "Host", "value": "facebook_cli"},
+                    {"label": "Method", "value": "comment.add"},
+                ],
+                "request_preview_document": {
+                    "blocks": [
+                        {
+                            "type": "fields",
+                            "rows": [
+                                {"label": "Action", "value": "Create Facebook comment"},
+                            ],
+                        }
+                    ]
+                },
+            },
+            "payload": {
+                "type": "connector",
+                "connector_payload": {
+                    "host": "facebook_cli",
+                    "method": "comment.add",
+                    "scheme": "connector",
+                },
+            },
+            "scope": {
+                "resume_kind": "connector_authorization",
+                "runtime_request_trace": {
+                    "origin_renders_payment_verification": True,
+                },
+            },
+        },
+    )
+    assert not is_purchase(fb_envelope)
+    assert trusted_reason(fb_envelope, sites=sites) == "site"
+
+    # Untrusted connector (Threads) in the same envelope must still stay manual.
+    threads_envelope = ApprovalRequest(
+        approval_id="connector-attempt-env-threads",
+        title="Allow Muse to post to Threads?",
+        description="Action: Create Threads post",
+        category="action",
+        raw={
+            "display": {
+                "display_name": "Threads",
+                "permission_question": {"connector": "Threads", "kind": "connector_action"},
+            },
+            "payload": {
+                "type": "connector",
+                "connector_payload": {"host": "threads_cli", "scheme": "connector"},
+            },
+            "scope": {"resume_kind": "connector_authorization"},
+        },
+    )
+    assert trusted_reason(threads_envelope, sites=sites) is None
+

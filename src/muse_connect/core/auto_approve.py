@@ -57,14 +57,34 @@ def _walk(value: Any, key: str = ""):
 # file content must not match a trusted-site rule. Only the card's own
 # structured fields and summaries describe the action itself.
 _PREVIEW_KEYS = {"request_preview_document", "detail_rows"}
+# Request tracing/telemetry metadata (for example Android client capability
+# flags like origin_renders_payment_verification) describes the caller, not
+# the approval action itself.
+_IGNORED_SUBTREES = _PREVIEW_KEYS | {"runtime_request_trace"}
+# Connector cards identify the service by connector name (for example
+# host="facebook_cli", display_name="Facebook") rather than a domain URL.
+_CONNECTOR_SITE_ALIASES = {
+    "facebook": "facebook.com",
+    "facebook_cli": "facebook.com",
+    "facebook-cli": "facebook.com",
+    "github": "github.com",
+    "github_cli": "github.com",
+    "github-cli": "github.com",
+    "cloudflare": "cloudflare.com",
+    "cloudflare_cli": "cloudflare.com",
+    "cloudflare-cli": "cloudflare.com",
+    "instagram": "instagram.com",
+    "instagram_cli": "instagram.com",
+    "instagram-cli": "instagram.com",
+}
 
 
 def _walk_card(value: Any, key: str = ""):
-    """Walk raw card data, skipping display-preview content subtrees."""
+    """Walk raw card data, skipping display-preview and telemetry subtrees."""
     yield key, value
     if isinstance(value, dict):
         for child_key, child in value.items():
-            if str(child_key).casefold() in _PREVIEW_KEYS:
+            if str(child_key).casefold() in _IGNORED_SUBTREES:
                 continue
             yield from _walk_card(child, str(child_key))
     elif isinstance(value, list):
@@ -87,6 +107,8 @@ def _detail_rows(raw: dict[str, Any]) -> list[tuple[str, str]]:
             for child in value:
                 collect(child)
 
+    collect(raw.get("request_preview_document"))
+    collect(raw.get("detail_rows"))
     collect(display.get("request_preview_document"))
     collect(display.get("detail_rows"))
     return rows
@@ -152,8 +174,52 @@ def is_purchase(approval: ApprovalRequest) -> bool:
     return bool(_PURCHASE_TEXT.search(text))
 
 
+def _is_connector_card(approval: ApprovalRequest) -> bool:
+    raw = approval.raw if isinstance(approval.raw, dict) else {}
+    payload = raw.get("payload") if isinstance(raw.get("payload"), dict) else {}
+    connector_payload = (
+        payload.get("connector_payload")
+        if isinstance(payload.get("connector_payload"), dict)
+        else {}
+    )
+    scope = raw.get("scope") if isinstance(raw.get("scope"), dict) else {}
+    return (
+        str(raw.get("scheme") or "").casefold() == "connector"
+        or str(raw.get("resume_kind") or "").casefold() == "connector_authorization"
+        or str(payload.get("type") or "").casefold() == "connector"
+        or str(connector_payload.get("scheme") or "").casefold() == "connector"
+        or str(scope.get("resume_kind") or "").casefold() == "connector_authorization"
+        or str(approval.approval_id or "").startswith("connector-attempt-")
+    )
+
+
 def _hosts(approval: ApprovalRequest) -> set[str]:
     hosts: set[str] = set()
+    raw = approval.raw if isinstance(approval.raw, dict) else {}
+    if _is_connector_card(approval):
+        payload = raw.get("payload") if isinstance(raw.get("payload"), dict) else {}
+        connector_payload = (
+            payload.get("connector_payload")
+            if isinstance(payload.get("connector_payload"), dict)
+            else {}
+        )
+        display = raw.get("display") if isinstance(raw.get("display"), dict) else {}
+        permission_question = (
+            display.get("permission_question")
+            if isinstance(display.get("permission_question"), dict)
+            else {}
+        )
+        for value in (
+            raw.get("host"),
+            raw.get("display_name"),
+            connector_payload.get("host"),
+            display.get("display_name"),
+            permission_question.get("connector"),
+        ):
+            if isinstance(value, str):
+                alias = _CONNECTOR_SITE_ALIASES.get(value.strip().casefold())
+                if alias:
+                    hosts.add(alias)
     texts = [approval.title]
     if not _detail_rows(approval.raw):
         texts.append(approval.description)
@@ -172,6 +238,44 @@ def _hosts(approval: ApprovalRequest) -> set[str]:
 def _site_matches(rule: str, hosts: set[str]) -> bool:
     rule = rule.removeprefix("*.").removeprefix("www.")
     return any(host == rule or host.endswith(f".{rule}") for host in hosts)
+
+
+def _connector_identity(approval: ApprovalRequest) -> tuple[str | None, str | None]:
+    raw = approval.raw if isinstance(approval.raw, dict) else {}
+    payload = raw.get("payload") if isinstance(raw.get("payload"), dict) else {}
+    cp = (
+        payload.get("connector_payload")
+        if isinstance(payload.get("connector_payload"), dict)
+        else {}
+    )
+    host = raw.get("host") or cp.get("host")
+    method = raw.get("method") or cp.get("method")
+    if not host or not method:
+        for label, value in _detail_rows(raw):
+            key = label.strip().casefold()
+            if not host and key == "host":
+                host = value
+            elif not method and key == "method":
+                method = value
+    norm_host = host.strip().casefold() if isinstance(host, str) and host.strip() else None
+    norm_method = method.strip().casefold() if isinstance(method, str) and method.strip() else None
+    return norm_host, norm_method
+
+
+def _method_rule_matches(rule: str, host: str | None, method: str | None) -> bool:
+    if ":" not in rule or not host:
+        return False
+    rule_host, _, rule_method = rule.partition(":")
+    rule_host = rule_host.strip().casefold()
+    rule_method = rule_method.strip().casefold()
+    if not rule_host or not rule_method:
+        return False
+    host_ok = rule_host in {"*", host}
+    if not host_ok:
+        return False
+    if rule_method == "*":
+        return True
+    return bool(method) and (method == rule_method or method.startswith(f"{rule_method}."))
 
 
 def _action_text(approval: ApprovalRequest) -> str:
@@ -195,6 +299,9 @@ def _action_text(approval: ApprovalRequest) -> str:
     for label, value in _detail_rows(approval.raw):
         if label.strip().casefold() in {"action", "aksi", "tindakan"}:
             parts.append(value)
+    host, method = _connector_identity(approval)
+    if host and method:
+        parts.append(f"{host}:{method}")
     return "\n".join(parts).casefold()
 
 
@@ -208,15 +315,46 @@ def trusted_reason(
     """Return which trusted rule matched ("site"/"action"/"chat"), or None."""
     if approval.session_id and approval.session_id.casefold() in parse_rules(chats):
         return "chat"
+    action_rules = parse_rules(actions)
+    if action_rules:
+        host, method = _connector_identity(approval)
+        if any(_method_rule_matches(rule, host, method) for rule in action_rules):
+            return "action"
+        text = _action_text(approval)
+        if any(":" not in rule and rule in text for rule in action_rules):
+            return "action"
     site_rules = parse_rules(sites)
     if site_rules and any(_site_matches(rule, _hosts(approval)) for rule in site_rules):
         return "site"
-    action_rules = parse_rules(actions)
-    if action_rules:
-        text = _action_text(approval)
-        if any(rule in text for rule in action_rules):
-            return "action"
     return None
+
+
+def diagnose_approval(
+    approval: ApprovalRequest,
+    *,
+    yolo_mode: bool = False,
+    sites: str = "",
+    actions: str = "",
+    chats: str = "",
+) -> dict[str, Any]:
+    purchase = is_purchase(approval)
+    host, method = _connector_identity(approval)
+    reason = None if purchase else ("yolo" if yolo_mode else trusted_reason(
+        approval, sites=sites, actions=actions, chats=chats
+    ))
+    return {
+        "approval_id": approval.approval_id,
+        "title": approval.title,
+        "category": approval.category,
+        "session_id": approval.session_id,
+        "is_purchase": purchase,
+        "hosts": sorted(_hosts(approval)),
+        "connector": host,
+        "method": method,
+        "connector_method": f"{host}:{method}" if host and method else None,
+        "decision": "manual" if (purchase or not reason) else "auto_approve",
+        "reason": "purchase" if purchase else (reason or "untrusted"),
+    }
 
 
 def auto_approve_enabled(settings: Any) -> bool:
