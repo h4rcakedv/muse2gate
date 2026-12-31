@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.13.0] - 2026-12-31 - muse2gate
+
+### Ditambahkan
+- Dukungan aturan allowlist metode konektor di `trusted_actions` (contoh: `facebook_cli:comment.add`, `cloudflare_cli:*`).
+- Batas minimum `MUSE_WATCH_INTERVAL_SEC` diturunkan dari `0.5s` ke `0.2s` untuk auto-approve lebih responsif.
+- Endpoint API baru: `GET /api/approvals/recent-test`, `GET /api/stats/summary`, `GET/PUT /api/contents`, `POST /api/backup/export-encrypted`, dan `POST /api/backup/import-encrypted` (AES-256-GCM + Scrypt).
+- Konsol web diperbarui dengan 5 tema hero dinamis sesuai jam (`Pagi`, `Siang`, `Sore`, `Senja`, `Malam`), warna aksen HEX bebas, banner hero Overview, radar status 5 keadaan & urut kuota di halaman Akun, Mode Pantau multi-akun, Statistik 7 hari, Tester Aturan Auto-Approve, Stok Konten berfolder, dan Backup & Restore terenkripsi.
+
+### Diperbaiki
+- Deteksi konektor auto-approve sekarang membaca format bersarang asli `pending_approvals` (`payload.connector_payload.host`, `display.display_name`, `display.permission_question.connector`, `scope.resume_kind`) sehingga kartu konektor Facebook/Cloudflare/GitHub/Instagram tidak lagi tertahan sebagai `untrusted`.
+- Komentar dokumentasi `.env.example` diperbarui untuk batas polling `0.2s` dan format `connector:method`.
+
+### Added
+- Connector method allowlist support in `trusted_actions` (e.g. `facebook_cli:comment.add`, `cloudflare_cli:*`).
+- Lowered minimum `MUSE_WATCH_INTERVAL_SEC` from `0.5s` to `0.2s` for faster auto-approval.
+- New API endpoints: `GET /api/approvals/recent-test`, `GET /api/stats/summary`, `GET/PUT /api/contents`, `POST /api/backup/export-encrypted`, and `POST /api/backup/import-encrypted` (AES-256-GCM + Scrypt).
+- Web console updates: 5 time-of-day hero themes, custom HEX accent color, Overview hero banner, 5-state account status radar with quota sort, multi-account monitor grid, 7-day approval statistics, approval rule tester, foldered prompt stock, and encrypted backup/restore.
+
+### Fixed
+- Auto-approve connector detection now reads the normalized `pending_approvals` envelope (`payload.connector_payload.host`, `display.display_name`, `display.permission_question.connector`, `scope.resume_kind`), preventing trusted connector cards from being held as `untrusted`.
+- Updated `.env.example` comments for the `0.2s` polling minimum and `connector:method` syntax.
+
+---
+
 ## [0.12.2] - 2026-12-22 - muse2gate
 
 ### Diperbaiki
