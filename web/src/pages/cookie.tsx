@@ -1,7 +1,7 @@
 import { useEffect, useState, type ClipboardEvent, type FormEvent } from "react";
 import {
-  ArrowUpRight, Braces, ChevronRight, Chrome, Ellipsis, History, KeyRound, LoaderCircle,
-  MessageSquare, Monitor, Pencil, Plus, RefreshCw, ShieldCheck, Trash2, UserRound, X, Zap,
+  ArrowDownWideNarrow, ArrowUpRight, Braces, ChevronRight, Chrome, Ellipsis, History, KeyRound,
+  LoaderCircle, MessageSquare, Monitor, Pencil, Plus, RefreshCw, ShieldCheck, Trash2, UserRound, X, Zap,
 } from "lucide-react";
 import { Dialog, DropdownMenu } from "radix-ui";
 import { BouncyAccordion } from "@/components/motion/bouncy-accordion";
@@ -39,11 +39,33 @@ const sampleTime = () => dateTimeFormat({
   month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit",
 });
 
+type RadarState = "waiting" | "working" | "ready" | "sleeping" | "unread";
+
+function accountRadar(item: MuseAccount, verifyingId: string, loading: boolean): {
+  id: RadarState;
+  label: string;
+  tone: "warning" | "success" | "neutral" | "danger";
+} {
+  if (!item.cookie_present || item.expired) {
+    return { id: "unread", label: "Belum terbaca", tone: "danger" };
+  }
+  if (verifyingId === item.id || loading) {
+    return { id: "working", label: "Bekerja", tone: "warning" };
+  }
+  if (item.quota_error || item.authenticated === false) {
+    return { id: "waiting", label: "Menunggu", tone: "warning" };
+  }
+  if (item.connected && item.authenticated) {
+    return { id: "ready", label: "Selesai", tone: "success" };
+  }
+  return { id: "sleeping", label: "Tidur", tone: "neutral" };
+}
+
 function Quota({ item }: { item: MuseAccount }) {
   const quota = item.quota;
   if (!quota) return <div className="account-quota">
     <span>{m2t("theRestOfThisWeek")}</span>
-    <strong className="quota-empty">{item.cookie_present ? m2t("notYetSynced") : m2t("viewAfterLoggingIn")}</strong>
+    <strong className="quota-empty">{item.cookie_present ? "Kuota belum terbaca" : m2t("viewAfterLoggingIn")}</strong>
   </div>;
   const amount = quota.remaining_percent;
   return <div className="account-quota" data-low={amount < 20}>
@@ -54,6 +76,9 @@ function Quota({ item }: { item: MuseAccount }) {
       aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${amount}%` }} /></div>
     <div className="quota-details">
       <span>{m2t("used")} {Number(quota.used_percent.toFixed(1))}%</span>
+      {quota.topup_balance !== null && (
+        <span className="quota-topup-pill">+{formatNumber(quota.topup_balance)} token</span>
+      )}
       {quota.resets_at && <span title={stampLabel(quota.resets_at)}>
         {compactTime().format(new Date(quota.resets_at))}  {m2t("reset")}
       </span>}
@@ -203,6 +228,7 @@ export function CookiePage({ api, notify, accounts, mock, onUpdated, onRemoved, 
   const [refreshAll, setRefreshAll] = useState(false);
   const [historyId, setHistoryId] = useState("");
   const [toggling, setToggling] = useState("");
+  const [sortByQuota, setSortByQuota] = useState(false);
   const routes = useResource(api.getRouting);
   useEffect(() => {
     if (!loginId || !accounts.data) return;
@@ -210,8 +236,22 @@ export function CookiePage({ api, notify, accounts, mock, onUpdated, onRemoved, 
     if (account) setEditor({ action: "login", account });
     onLoginOpened();
   }, [loginId, accounts.data, onLoginOpened]);
-  const rows = [...(accounts.data ?? [])].sort((a, b) =>
-    Number(b.id === api.accountId) - Number(a.id === api.accountId));
+  const rows = [...(accounts.data ?? [])].sort((a, b) => {
+    if (sortByQuota) {
+      const qa = a.quota ? a.quota.remaining_percent : -1;
+      const qb = b.quota ? b.quota.remaining_percent : -1;
+      if (qb !== qa) return qb - qa;
+    }
+    return Number(b.id === api.accountId) - Number(a.id === api.accountId);
+  });
+  const radarCounts = rows.reduce(
+    (acc, item) => {
+      const r = accountRadar(item, verifying, accounts.refreshing.has(item.id));
+      acc[r.id] += 1;
+      return acc;
+    },
+    { working: 0, ready: 0, waiting: 0, sleeping: 0, unread: 0 },
+  );
   const busy = !!accounts.switching || !!verifying || refreshAll || !!toggling;
 
   async function save(label: string, cookie: string) {
@@ -282,6 +322,10 @@ export function CookiePage({ api, notify, accounts, mock, onUpdated, onRemoved, 
   return <div className="page cookie-page">
     <PageHeading title={m2t("accounts")}>
       {mock && <Badge>{m2t("simulatedData")}</Badge>}
+      {rows.length > 1 && <Button variant={sortByQuota ? "primary" : "outline"} size="sm" className="action-button"
+        aria-pressed={sortByQuota} onClick={() => setSortByQuota((prev) => !prev)}>
+        <ArrowDownWideNarrow size={15} />{sortByQuota ? "Urut: Sisa Kuota" : "Urutkan Kuota"}
+      </Button>}
       {rows.length > 1 && <Button variant="outline" size="sm" className="action-button"
         disabled={busy || accounts.refreshing.size > 0 || !rows.some((row) => row.cookie_present && !row.expired)} onClick={() => void refresh()}>
         <RefreshCw size={15} className={refreshAll ? "motion-safe:animate-spin" : ""} />{m2t("refreshAllLimits")}
@@ -290,6 +334,15 @@ export function CookiePage({ api, notify, accounts, mock, onUpdated, onRemoved, 
         <Plus size={16} />{m2t("addAccount")}
       </Button>
     </PageHeading>
+    {!!rows.length && (
+      <div className="radar-strip" role="status" aria-label="Radar status akun">
+        <span className="radar-pill" data-state="working"><i />Bekerja <strong>{radarCounts.working}</strong></span>
+        <span className="radar-pill" data-state="ready"><i />Selesai <strong>{radarCounts.ready}</strong></span>
+        <span className="radar-pill" data-state="waiting"><i />Menunggu <strong>{radarCounts.waiting}</strong></span>
+        <span className="radar-pill" data-state="sleeping"><i />Tidur <strong>{radarCounts.sleeping}</strong></span>
+        <span className="radar-pill" data-state="unread"><i />Belum terbaca <strong>{radarCounts.unread}</strong></span>
+      </div>
+    )}
     {!!accounts.error && <Trouble retry={() => void accounts.refresh()}>{m2t("failedToReadTheAccountList")}</Trouble>}
     {!accounts.data && accounts.loading && <Busy>{m2t("loadingAccount")}</Busy>}
     <div className="profile-list">
@@ -300,6 +353,7 @@ export function CookiePage({ api, notify, accounts, mock, onUpdated, onRemoved, 
         const name = accountName(item);
         const loading = accounts.refreshing.has(item.id);
         const online = item.connected && item.authenticated && !item.expired;
+        const radar = accountRadar(item, verifying, loading);
         const assigned = item.is_service || !!routes.data && (Object.values(routes.data.channels).includes(item.id)
           || routes.data.keys.some((key) => key.account === item.id));
         const showHistory = historyId === item.id;
@@ -309,6 +363,7 @@ export function CookiePage({ api, notify, accounts, mock, onUpdated, onRemoved, 
               <span className="icon-tile">{item.is_service ? <ShieldCheck size={20} /> : <UserRound size={20} />}</span>
               <div><div className="profile-title"><h2>{name}</h2>
                 {active && <Badge tone="success">{m2t("currently")}</Badge>}
+                <Badge tone={radar.tone}>{radar.label}</Badge>
                 {item.is_service && <Badge>{m2t("serviceAccount")}</Badge>}
                 {item.quota?.plan && !mock && <span className="profile-plan">{item.quota.plan}</span>}
               </div>

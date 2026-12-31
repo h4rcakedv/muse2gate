@@ -169,3 +169,38 @@
   --member-crimson-bg: #3A2027; --member-crimson-fg: #E8A0A8; --member-crimson-border: #7A4550;
   --member-jade-bg: #123524; --member-jade-fg: #7ED69A; --member-jade-border: #2E6B45;
 }
+
+:root[data-hero="pagi"] {
+  --hero-gradient: linear-gradient(125deg, #165E53 0%, #2B8A78 55%, #C9A25B 100%);
+  --hero-accent: #1E7F6E;
+}
+:root[data-hero="siang"] {
+  --hero-gradient: linear-gradient(125deg, #164878 0%, #2874B5 58%, #5AA6D6 100%);
+  --hero-accent: #1D5E96;
+}
+:root[data-hero="sore"] {
+  --hero-gradient: linear-gradient(125deg, #7C2D12 0%, #C2590A 55%, #E6A142 100%);
+  --hero-accent: #B45309;
+}
+:root[data-hero="senja"] {
+  --hero-gradient: linear-gradient(125deg, #4C1D3D 0%, #8A3442 52%, #D47A5C 100%);
+  --hero-accent: #8A3442;
+}
+:root[data-hero="malam"] {
+  --hero-gradient: linear-gradient(125deg, #16142A 0%, #2E2A5E 58%, #5A529B 100%);
+  --hero-accent: #4F4698;
+}
+
+:root[data-custom-accent="true"] {
+  --primary: var(--custom-accent);
+  --ring: var(--custom-accent);
+  --selected: color-mix(in srgb, var(--custom-accent) 13%, var(--card));
+  --selected-border: color-mix(in srgb, var(--custom-accent) 42%, var(--border));
+}
+.dark[data-custom-accent="true"] {
+  --primary: color-mix(in srgb, var(--custom-accent) 72%, #FFFFFF);
+  --primary-foreground: #140D10;
+  --ring: color-mix(in srgb, var(--custom-accent) 72%, #FFFFFF);
+  --selected: color-mix(in srgb, var(--custom-accent) 24%, var(--card));
+  --selected-border: color-mix(in srgb, var(--custom-accent) 55%, var(--border));
+}

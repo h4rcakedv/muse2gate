@@ -1,11 +1,18 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {
   AudioLines, CircleAlert, FlaskConical, RadioTower,
-  RefreshCw, Server, ShieldCheck, SlidersHorizontal, Waypoints,
+  RefreshCw, Server, ShieldCheck, SlidersHorizontal, Sparkles, Waypoints, Zap,
 } from "lucide-react";
 import { Button, ButtonLink } from "@/components/motion/button/base";
 import { Badge, Busy, PageHeading, Trouble, type Notify } from "@/components/console/primitives";
 import { quotaStale, remaining, type Accounts } from "@/components/console/accounts";
+import {
+  ContentStockPanel,
+  EncryptedBackupPanel,
+  MonitorGridPanel,
+  Stats7DayPanel,
+} from "@/components/console/dashboard-extras";
+import { getHeroMeta, heroByHour, type HeroThemeId } from "@/hooks/use-theme";
 import { useResource, type Resource } from "@/hooks/use-resource";
 import { errorText, type ConsoleApi } from "@/lib/api";
 import { channelLabel, channelState, imChannels, imPlatforms } from "@/lib/channels";
@@ -238,6 +245,62 @@ function Capabilities({ status, go }: { status: Status; go: GoToSettings }) {
   );
 }
 
+function HeroBanner({ data, account, onAccounts }: {
+  data: Status; account?: MuseAccount; onAccounts: () => void;
+}) {
+  const [heroId, setHeroId] = useState<HeroThemeId>(() => {
+    const attr = document.documentElement.dataset.hero;
+    if (attr === "pagi" || attr === "siang" || attr === "sore" || attr === "senja" || attr === "malam") return attr;
+    return heroByHour(new Date().getHours());
+  });
+
+  useEffect(() => {
+    const sync = () => {
+      const attr = document.documentElement.dataset.hero;
+      if (attr === "pagi" || attr === "siang" || attr === "sore" || attr === "senja" || attr === "malam") {
+        setHeroId(attr);
+      }
+    };
+    const obs = new MutationObserver(sync);
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ["data-hero"] });
+    return () => obs.disconnect();
+  }, []);
+
+  const hero = getHeroMeta(heroId);
+  const pending = data.pending_approvals_count ?? 0;
+  const connectedChannels = data.channels.filter((c) => c.connected).length;
+  const radarLabel = !data.gateway.connected
+    ? "Tidur"
+    : pending > 0
+      ? "Menunggu persetujuan"
+      : data.gateway.authenticated
+        ? "Siap & aktif"
+        : "Perlu verifikasi";
+
+  return (
+    <section className="hero-banner" aria-label="Ringkasan hero">
+      <div className="hero-banner-copy">
+        <span className="hero-eyebrow"><Sparkles size={13} aria-hidden="true" />Tema {hero.label}</span>
+        <h2>{hero.greeting}{data.gateway.identity ? `, ${data.gateway.identity}` : ""}</h2>
+        <p>{radarLabel} · {connectedChannels} kanal aktif · {pending} izin menunggu</p>
+      </div>
+      <div className="hero-banner-stats">
+        <button type="button" className="hero-stat" onClick={onAccounts}>
+          <span>Sisa kuota</span>
+          <strong>{account?.quota ? remaining(account) : "Belum terbaca"}</strong>
+        </button>
+        <div className="hero-stat">
+          <span>Auto-approve</span>
+          <strong>
+            <Zap size={14} aria-hidden="true" />
+            {data.yolo_mode ? "YOLO Aktif" : "Aturan Aktif"}
+          </strong>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function OverviewPage({ status, api, notify, go, accounts }: {
   status: Resource<Status>; api: ConsoleApi; notify: Notify; go: GoToSettings; accounts: Accounts;
 }) {
@@ -287,9 +350,14 @@ export function OverviewPage({ status, api, notify, go, accounts }: {
       {!!status.error && <Trouble retry={() => void status.refresh()}>{errorText(status.error, m2t("failedToReadTheGatewayStatus"))}</Trouble>}
       {!data && status.loading && <Busy>{m2t("readingGatewayStatus")}</Busy>}
       {data && <>
+        <HeroBanner data={data} account={account} onAccounts={() => go("cookie")} />
         <Gateway gateway={data.gateway} channels={channels} account={account} manage={() => go("cookie")} />
+        <Stats7DayPanel api={api} />
+        <MonitorGridPanel accounts={accounts} activeId={api.accountId} onOpenAccounts={() => go("cookie")} />
         <ImOverview channels={channels} api={api} notify={notify} go={go} />
         <Capabilities status={data} go={go} />
+        <ContentStockPanel api={api} notify={notify} />
+        <EncryptedBackupPanel api={api} notify={notify} />
         {data.mock_mode && (
           <section className="mock-tools" aria-labelledby="mock-title">
             <div className="mock-title"><FlaskConical size={18} /><h2 id="mock-title">{m2t("mockDebuggingTool")}</h2></div>

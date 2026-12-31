@@ -4,6 +4,7 @@ import { ApprovalCard, type ApprovalCardStatus } from "@/components/agents/appro
 import { Button } from "@/components/motion/button/base";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/motion/tabs";
 import { Badge, Busy, EmptyState, PageHeading, Trouble, type Notify } from "@/components/console/primitives";
+import { ApprovalRuleTester } from "@/components/console/dashboard-extras";
 import type { Resource } from "@/hooks/use-resource";
 import { ApiError, errorText, type ConsoleApi } from "@/lib/api";
 import type { ActivityEvent, ApprovalChoice, ApprovalRequest } from "@/lib/contracts";
@@ -115,6 +116,7 @@ export function ApprovalsPage({ approvals, api, notify, onDecided, yoloMode, eve
           <RefreshCw size={15} className={approvals.loading ? "motion-safe:animate-spin" : ""} />{m2t("refresh")}
         </Button>}
       </PageHeading>
+      <ApprovalRuleTester api={api} notify={notify} />
       {yoloEnabled ? <>
         {readFailures > 0 && <div className="approval-retrying" role="status">
           <RefreshCw size={16} />{m2t("theApprovalServiceHasNotYet")}

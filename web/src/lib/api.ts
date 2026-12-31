@@ -482,6 +482,59 @@ export function createApi(token: string, accountId = PRIMARY_ACCOUNT) {
       title: kind === "approval" ? m2t("simulateAnApprovalRequest") : m2t("simulateProactivePushNotifications"),
       text: kind === "approval" ? m2t("confirmWhetherToAllowMuseTo") : m2t("thisIsASimulatedPushNotification"),
     }),
+    testRecentApprovals: (signal?: AbortSignal) =>
+      get<{
+        results: Array<{
+          approval_id: string;
+          title: string;
+          category: string;
+          is_purchase: boolean;
+          hosts: string[];
+          connector: string | null;
+          method: string | null;
+          connector_method: string | null;
+          decision: "auto_approve" | "manual";
+          reason: string;
+          original_status: string;
+          original_decision: string | null;
+        }>;
+        rules: {
+          yolo_mode: boolean;
+          trusted_sites: string;
+          trusted_actions: string;
+          trusted_chats: string;
+        };
+      }>("/api/approvals/recent-test", signal),
+    statsSummary: (signal?: AbortSignal) =>
+      get<{
+        days: Array<{
+          date: string;
+          auto_approved: number;
+          manual_held: number;
+          purchase_held: number;
+          failed: number;
+          pushes: number;
+        }>;
+        totals: {
+          auto_approved: number;
+          manual_held: number;
+          purchase_held: number;
+          failed: number;
+          pushes: number;
+          total_events: number;
+        };
+      }>("/api/stats/summary", signal),
+    getContents: (signal?: AbortSignal) =>
+      get<{ items: Array<{ id: string; folder: string; title: string; text: string }> }>("/api/contents", signal),
+    saveContents: (items: Array<{ id: string; folder: string; title: string; text: string }>) =>
+      put<{ items: Array<{ id: string; folder: string; title: string; text: string }> }>("/api/contents", { items }),
+    exportEncryptedBackup: (password: string) =>
+      post<{ bundle: Record<string, unknown> }>("/api/backup/export-encrypted", { password }),
+    importEncryptedBackup: (password: string, bundle: Record<string, unknown>) =>
+      post<{ ok: boolean; restored_contents: number; restored_rules: boolean }>(
+        "/api/backup/import-encrypted",
+        { password, bundle },
+      ),
   };
 }
 
