@@ -269,7 +269,7 @@ _CHOICES = {
     "muse_log_format": ("text", "json"),
 }
 _RANGES = {
-    "muse_watch_interval_sec": (0.5, 60.0),
+    "muse_watch_interval_sec": (0.2, 60.0),
     "muse_reply_timeout_sec": (10.0, 900.0),
     "muse_reply_quiet_sec": (0.2, 30.0),
     "muse_media_quiet_sec": (1.0, 120.0),

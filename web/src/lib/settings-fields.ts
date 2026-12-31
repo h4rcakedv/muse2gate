@@ -344,7 +344,7 @@ export const settingsFields = {
     { key: "auto_approve_trusted_sites", label: m2t("autoApproveTrustedSites"), kind: "text", wide: true, placeholder: "github.com, threads.com" },
     { key: "auto_approve_trusted_actions", label: m2t("autoApproveTrustedActions"), kind: "text", wide: true, placeholder: "email, github" },
     { key: "auto_approve_trusted_chats", label: m2t("autoApproveTrustedChats"), kind: "text", wide: true, placeholder: m2t("autoApproveTrustedChatsPlaceholder") },
-    { key: "watch_interval_sec", label: m2t("pollingIntervalSeconds"), kind: "number", min: 0.5, max: 60 },
+    { key: "watch_interval_sec", label: m2t("pollingIntervalSeconds"), kind: "number", min: 0.2, max: 60 },
     { key: "reply_timeout_sec", label: m2t("responseTimeoutSeconds"), kind: "number", min: 10, max: 900 },
     { key: "reply_quiet_sec", label: m2t("textSilenceWindowSeconds"), kind: "number", min: 0.2, max: 30 },
     { key: "media_quiet_sec", label: m2t("mediaSilenceWindowSeconds"), kind: "number", min: 1, max: 120 },

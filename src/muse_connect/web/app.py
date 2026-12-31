@@ -71,6 +71,14 @@ from muse_connect.models import (
     utc_now,
 )
 from muse_connect.muse.approvals import ApprovalReadError
+from muse_connect.web.extras import (
+    build_7day_stats,
+    decrypt_backup_payload,
+    diagnose_recent_approvals,
+    encrypt_backup_payload,
+    load_content_stock,
+    save_content_stock,
+)
 from muse_connect.muse.base import MuseAuthError, MuseClient, MuseError
 from muse_connect.proxy import (
     ProxyManager,
@@ -1724,6 +1732,103 @@ def create_app(
             approval_id, body.decision, channel=ChannelType.WEB
         )
         return {"approval": approval}
+
+    @api.get("/approvals/recent-test")
+    async def approvals_recent_test(context: AppContext = Depends(selected)) -> dict[str, Any]:
+        results = await diagnose_recent_approvals(context.muse, context.settings)
+        return {
+            "results": results,
+            "rules": {
+                "yolo_mode": context.settings.muse_yolo_mode,
+                "trusted_sites": context.settings.muse_auto_approve_trusted_sites,
+                "trusted_actions": context.settings.muse_auto_approve_trusted_actions,
+                "trusted_chats": context.settings.muse_auto_approve_trusted_chats,
+            },
+        }
+
+    @api.get("/stats/summary")
+    async def stats_summary(context: AppContext = Depends(selected)) -> dict[str, Any]:
+        return await build_7day_stats(context.store)
+
+    @api.get("/contents")
+    async def get_contents(context: AppContext = Depends(selected)) -> dict[str, Any]:
+        return {"items": await load_content_stock(context.store)}
+
+    @api.put("/contents")
+    async def put_contents(request: Request, context: AppContext = Depends(selected)) -> dict[str, Any]:
+        payload = await request.json()
+        items = payload.get("items") if isinstance(payload, dict) else None
+        if not isinstance(items, list):
+            raise HTTPException(400, "items harus berupa array")
+        saved = await save_content_stock(context.store, items)
+        return {"items": saved}
+
+    @api.post("/backup/export-encrypted")
+    async def backup_export_encrypted(
+        request: Request,
+        context: AppContext = Depends(selected),
+    ) -> dict[str, Any]:
+        payload = await request.json()
+        password = str(payload.get("password") or "") if isinstance(payload, dict) else ""
+        data = {
+            "version": 1,
+            "exported_at": datetime.now(timezone.utc).isoformat(),
+            "muse_rules": {
+                "watch_interval_sec": context.settings.muse_watch_interval_sec,
+                "yolo_mode": context.settings.muse_yolo_mode,
+                "auto_approve_trusted_sites": context.settings.muse_auto_approve_trusted_sites,
+                "auto_approve_trusted_actions": context.settings.muse_auto_approve_trusted_actions,
+                "auto_approve_trusted_chats": context.settings.muse_auto_approve_trusted_chats,
+            },
+            "contents": await load_content_stock(context.store),
+        }
+        try:
+            return {"bundle": encrypt_backup_payload(data, password)}
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from None
+
+    @api.post("/backup/import-encrypted")
+    async def backup_import_encrypted(
+        request: Request,
+        context: AppContext = Depends(selected),
+    ) -> dict[str, Any]:
+        payload = await request.json()
+        if not isinstance(payload, dict):
+            raise HTTPException(400, "Payload tidak valid")
+        password = str(payload.get("password") or "")
+        bundle = payload.get("bundle")
+        if not isinstance(bundle, dict):
+            raise HTTPException(400, "Bundle backup tidak valid")
+        try:
+            restored = decrypt_backup_payload(bundle, password)
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from None
+        restored_contents = 0
+        if isinstance(restored.get("contents"), list):
+            saved = await save_content_stock(context.store, restored["contents"])
+            restored_contents = len(saved)
+        restored_rules = False
+        muse_rules = restored.get("muse_rules")
+        if isinstance(muse_rules, dict) and settings_manager is not None:
+            patch = {
+                k: muse_rules[k]
+                for k in (
+                    "watch_interval_sec",
+                    "yolo_mode",
+                    "auto_approve_trusted_sites",
+                    "auto_approve_trusted_actions",
+                    "auto_approve_trusted_chats",
+                )
+                if k in muse_rules
+            }
+            if patch:
+                await settings_manager.update(context.store, {"muse": patch})
+                restored_rules = True
+        return {
+            "ok": True,
+            "restored_contents": restored_contents,
+            "restored_rules": restored_rules,
+        }
 
     @api.get("/activities")
     async def activities(

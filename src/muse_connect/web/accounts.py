@@ -158,7 +158,7 @@ class AccountManager:
                 for name in type(updated).model_fields:
                     setattr(ctx.settings, name, getattr(updated, name))
                 if "muse" in sections:
-                    ctx.watcher.poll_interval = max(0.5, updated.muse_watch_interval_sec)
+                    ctx.watcher.poll_interval = max(0.2, updated.muse_watch_interval_sec)
                     ctx.watcher.wake()
         await self.sync_watchers()
 

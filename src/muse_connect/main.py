@@ -247,7 +247,7 @@ class ChannelLifecycleManager:
 
     async def on_settings_changed(self, changed_sections: set[str]) -> None:
         if "muse" in changed_sections and self.watcher is not None:
-            self.watcher.poll_interval = max(0.5, self.settings.muse_watch_interval_sec)
+            self.watcher.poll_interval = max(0.2, self.settings.muse_watch_interval_sec)
             self.watcher.wake()
         for channel_type in IM_CHANNELS:
             if channel_type.value in changed_sections:
@@ -422,7 +422,7 @@ def build_runtime(settings: Settings) -> FastAPI:
                 settings_manager.add_change_listener(channel_manager.on_settings_changed)
                 settings_listener_registered = True
             stack.push_async_callback(watcher.stop)
-            watcher.poll_interval = max(0.5, settings.muse_watch_interval_sec)
+            watcher.poll_interval = max(0.2, settings.muse_watch_interval_sec)
             await watcher.start()
             yield
 
